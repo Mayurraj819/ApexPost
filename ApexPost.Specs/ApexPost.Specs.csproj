@@ -29,4 +29,7 @@
     <Compile Include="../ApexPost.IntegrationTests/Infrastructure/SqlApiFactory.cs" Link="Infrastructure/Shared/SqlApiFactory.cs" />
     <None Update="reqnroll.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" PrivateAssets="all" />
+  </ItemGroup>
 </Project>

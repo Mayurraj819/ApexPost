@@ -1,3 +1,4 @@
+using Serilog;
 using ApexPost.Infrastructure;
 using ApexPost.Web.Configuration;
 using ApexPost.Web.Filters;
@@ -11,6 +12,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSerilog((_, logger) => logger.ReadFrom.Configuration(builder.Configuration)
+    .Enrich.WithProperty("MachineName", Environment.MachineName)
+    .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName));
 var securitySection = builder.Configuration.GetSection("ApexPost:Security");
 var securityOptions = securitySection.Get<WebSecurityOptions>() ?? new WebSecurityOptions();
 builder.Services.Configure<WebSecurityOptions>(securitySection);
@@ -141,7 +145,22 @@ if (args.Contains("--seed", StringComparer.OrdinalIgnoreCase))
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseSerilogRequestLogging(options =>
+{
+    options.MessageTemplate = "HTTP {RequestMethod} {Route} returned {StatusCode} in {Elapsed:0.000} ms";
+    options.GetMessageTemplateProperties = (context, _, status, elapsed) =>
+    [
+        new Serilog.Events.LogEventProperty("RequestMethod", new Serilog.Events.ScalarValue(context.Request.Method)),
+        new Serilog.Events.LogEventProperty("StatusCode", new Serilog.Events.ScalarValue(status)),
+        new Serilog.Events.LogEventProperty("Elapsed", new Serilog.Events.ScalarValue(elapsed))
+    ];
+    options.EnrichDiagnosticContext = (diagnostics, context) =>
+    {
+        diagnostics.Set("Route", (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "(unmatched)");
+        diagnostics.Set("CorrelationId", System.Diagnostics.Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier);
+        diagnostics.Set("ActorId", context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous");
+    };
+});
 app.UseMiddleware<MaintenanceModeMiddleware>();
 if (!app.Environment.IsDevelopment())
 {

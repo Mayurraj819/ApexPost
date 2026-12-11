@@ -1,0 +1,73 @@
+@page "/"
+@attribute [Authorize(Roles = "Admin")]
+@inject AdminApi Api
+
+<h1>Shipments</h1>
+<EditForm Model="this" FormName="logout" OnSubmit="LogoutAsync">
+    <button type="submit">Sign out</button>
+</EditForm>
+<p><a href="/shipments/new">Create shipment</a></p>
+@if (error is not null)
+{
+    <p role="alert">@error</p>
+}
+@if (result is { } page)
+{
+    <p>@(page.TotalCount) shipments</p>
+    <table>
+        <thead><tr><th>Tracking number</th><th>Status</th><th>City</th></tr></thead>
+        <tbody>
+            @foreach (var shipment in page.Items)
+            {
+                <tr>
+                    <td><a href="@($"/shipments/{Uri.EscapeDataString(shipment.TrackingNumber)}")">@shipment.TrackingNumber</a></td>
+                    <td>@shipment.Status</td>
+                    <td>@shipment.Recipient.City</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (page.Page > 1)
+    {
+        <a href="@($"/?page={page.Page - 1}")">Previous</a>
+    }
+    @if ((long)page.Page * page.PageSize < page.TotalCount)
+    {
+        <a href="@($"/?page={page.Page + 1}")">Next</a>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery] public int? Page { get; set; }
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    private ShipmentPage? result;
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (HttpMethods.IsPost(Http.Request.Method))
+            return;
+
+        try
+        {
+            var token = await Http.GetTokenAsync("access_token") ?? "";
+            result = await Api.ListAsync(Math.Max(1, Page ?? 1), token, Http.RequestAborted);
+        }
+        catch (AdminApiException ex) when (ex.Status == System.Net.HttpStatusCode.Unauthorized)
+        {
+            await Http.SignOutAsync();
+            Navigation.NavigateTo("/login?expired=true");
+        }
+        catch (AdminApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task LogoutAsync()
+    {
+        await Http.SignOutAsync();
+        Navigation.NavigateTo("/login");
+    }
+}

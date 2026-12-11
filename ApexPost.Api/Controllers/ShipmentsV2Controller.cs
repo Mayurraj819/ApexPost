@@ -1,3 +1,4 @@
+using ApexPost.Api.Services;
 using ApexPost.Api.Security;
 using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
@@ -68,7 +69,15 @@ public sealed class ShipmentsV2Controller(IShipmentApiService service) : Control
     [ServiceFilter(typeof(CourierOwnershipFilter))]
     [HttpPost("{trackingNumber:length(12)}/scans", Name = "UploadShipmentScansV2"), Tags("Scans"), Consumes("application/json"), EndpointSummary("Upload scans idempotently using their Part A IDs")]
     [ProducesResponseType<ScanUploadResponse>(200)]
-    public async Task<ActionResult<ScanUploadResponse>> Upload(string trackingNumber, [FromBody, ValidScanBatch] List<ScanUploadRequest> scans, CancellationToken ct) => Ok(ResponseMapping.Upload(await service.UploadAsync(trackingNumber, scans.Select(s => s.ToInput()).ToArray(), ct)));
+    public async Task<ActionResult<ScanUploadResponse>> Upload(string trackingNumber, [FromBody, ValidScanBatch] List<ScanUploadRequest> scans, CancellationToken ct)
+    {
+        using var span = ShipmentTelemetry.Source.StartActivity("shipments.scans.upload");
+        var result = await service.UploadAsync(trackingNumber, scans.Select(s => s.ToInput()).ToArray(), ct);
+        span?.SetTag("apexpost.scan.count", scans.Count);
+        ShipmentTelemetry.AcceptedScans.Add(result.Accepted);
+        return Ok(ResponseMapping.Upload(result));
+    }
+
     /// <summary>Read a shipment's scan history in UTC order.</summary>
     [HttpGet("{trackingNumber:length(12)}/scans", Name = "ListShipmentScansV2"), Tags("Scans"), EndpointSummary("Read a shipment's scan history in UTC order")]
     [ProducesResponseType<ScanResponse[]>(200)]

@@ -364,3 +364,12 @@ FodyWeavers.xsd
 # Retired Week 2 runtime artifacts and accidental backup project
 ApexPost.Web/data/
 ApexPost.Webbackup/
+
+# Week 6 local evidence and diagnostics
+**/logs/
+**/TestResults/
+.sonarqube/
+*.dmp
+*.dump
+.env
+.env.*
