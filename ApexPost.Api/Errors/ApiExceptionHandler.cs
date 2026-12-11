@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApexPost.Api.Errors;
 /// <summary>Shipment API contract or supporting operation.</summary>
-public sealed class ApiExceptionHandler(IProblemDetailsService problems, IHostEnvironment environment, ILogger<ApiExceptionHandler> logger) : IExceptionHandler
+public sealed class ApiExceptionHandler(IProblemDetailsService problems, ILogger<ApiExceptionHandler> logger) : IExceptionHandler
 {
     /// <summary>Shipment API contract or supporting operation.</summary>
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
@@ -22,9 +22,9 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problems, IHostEn
             _ => 500
         };
         if (status == 500)
-            logger.LogError(exception, "Unhandled API failure. TraceId={TraceId}", context.TraceIdentifier);
+            logger.LogError("Unhandled API failure. ExceptionType={ExceptionType} TraceId={TraceId}", exception.GetType().Name, System.Diagnostics.Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier);
         context.Response.StatusCode = status;
-        await problems.WriteAsync(new ProblemDetailsContext { HttpContext = context, ProblemDetails = new ProblemDetails { Status = status, Title = Microsoft.AspNetCore.WebUtilities.ReasonPhrases.GetReasonPhrase(status), Detail = status == 500 && !environment.IsDevelopment() ? "An unexpected server error occurred." : exception.Message, Instance = context.Request.Path } });
+        await problems.WriteAsync(new ProblemDetailsContext { HttpContext = context, ProblemDetails = new ProblemDetails { Status = status, Title = Microsoft.AspNetCore.WebUtilities.ReasonPhrases.GetReasonPhrase(status), Detail = status == 500 ? "An unexpected server error occurred." : exception.Message } });
         return true;
     }
 }

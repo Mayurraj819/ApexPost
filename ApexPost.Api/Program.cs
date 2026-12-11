@@ -1,3 +1,11 @@
+using Serilog;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
+using System.Diagnostics;
+using System.Globalization;
+using System.Security.Claims;
+using ApexPost.Api.Services;
 using ApexPost.Api.Security;
 using ApexPost.Api.Errors;
 using ApexPost.Api.OpenApi;
@@ -7,11 +15,23 @@ using Asp.Versioning;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSerilog((_, logger) => logger.ReadFrom.Configuration(builder.Configuration)
+    .Enrich.WithProperty("MachineName", Environment.MachineName)
+    .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName), preserveStaticLogger: true);
+var insights = builder.Configuration["ApplicationInsights:ConnectionString"];
+if (!string.IsNullOrWhiteSpace(insights))
+{
+    builder.Services.AddOpenTelemetry()
+        .WithTracing(tracing => tracing.AddSource(ShipmentTelemetry.Name))
+        .WithMetrics(metrics => metrics.AddMeter(ShipmentTelemetry.Name))
+        .UseAzureMonitor(options => options.ConnectionString = insights);
+}
+
 builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict);
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ApexPost.Application.Abstractions.Services.ICurrentActor, ApexPost.Api.Services.ApiCurrentActor>();
-builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions["traceId"] = Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier);
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddCourierSecurity(builder.Configuration);
 builder.Services.AddApiVersioning(options =>
@@ -47,7 +67,29 @@ var connection = builder.Configuration.GetConnectionString("ApexPost") ?? throw 
 builder.Services.AddInfrastructure(connection);
 builder.Services.AddShipmentApiServices();
 var app = builder.Build();
+app.UseSerilogRequestLogging(options =>
+{
+    options.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
+    options.MessageTemplate = "HTTP {RequestMethod} {Route} returned {StatusCode} in {Elapsed:0.000} ms";
+    options.GetMessageTemplateProperties = (context, _, elapsed, status) =>
+    [
+        new Serilog.Events.LogEventProperty("RequestMethod", new Serilog.Events.ScalarValue(context.Request.Method)),
+        new Serilog.Events.LogEventProperty("StatusCode", new Serilog.Events.ScalarValue(status)),
+        new Serilog.Events.LogEventProperty("Elapsed", new Serilog.Events.ScalarValue(elapsed))
+    ];
+    options.EnrichDiagnosticContext = (diagnostics, context) =>
+    {
+        diagnostics.Set("Route", (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "(unmatched)");
+        diagnostics.Set("CorrelationId", Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier);
+        diagnostics.Set("ActorId", context.User.FindFirstValue("sub") ?? "anonymous");
+    };
+});
 app.UseExceptionHandler();
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    await next(context);
+});
 app.UseStatusCodePages(async status =>
 {
     var problems = status.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
@@ -71,6 +113,15 @@ app.UseAuthentication();
 app.UseAuthorization();
 if(app.Environment.IsDevelopment())
     app.MapPost("/dev/token",(DevTokenRequest request,HttpContext context,DevelopmentTokens tokens)=>tokens.Issue(request,context)).AllowAnonymous().ExcludeFromDescription();
+app.MapGet("/api/admin/session", (HttpContext context) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    var expiration = context.User.FindFirstValue("exp");
+    return long.TryParse(expiration, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
+        && seconds is > 0 and <= 253402300799L
+        ? Results.Ok(new { ExpiresAtUtc = DateTimeOffset.FromUnixTimeSeconds(seconds) })
+        : Results.Unauthorized();
+}).RequireAuthorization(policy => policy.RequireRole("Admin"));
 app.MapControllers();
 app.Run();
 /// <summary>API application entry point for integration tests.</summary>

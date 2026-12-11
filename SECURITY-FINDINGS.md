@@ -1,0 +1,18 @@
+# Week 6 security findings
+
+| ID | Tool | Category | Location | Severity | Status | Fix commit and reasoning |
+|---|---|---|---|---|---|---|
+| SEC-01 | NuGet audit | Vulnerable dependency | `ApexPost.Api/ApexPost.Api.csproj`, Microsoft.Bcl.Cryptography reference | High | Fixed | [Implementation commit](https://github.com/Mayurraj819/ApexPost/commit/4867037af7037e27753ad5de3daddbb2f7d3b321). The baseline resolved 10.0.2. The feature branch explicitly resolves patched 10.0.16. |
+| SEC-02 | Source review and API regression test | Information disclosure | `ApexPost.Api/Errors/ApiExceptionHandler.cs`, unexpected-error branch | Medium | Fixed | [Implementation commit](https://github.com/Mayurraj819/ApexPost/commit/4867037af7037e27753ad5de3daddbb2f7d3b321). Generic HTTP 500 detail in every environment. Logs record exception type and trace ID. |
+| SEC-03 | Source review | SQL injection | `ShipmentApiService.cs`, locking read, and `SqlOperations.cs`, stock procedure | Informational | False positive for the inspected call sites | EF Core `FromSql` and `ExecuteSqlAsync` accept interpolated formattable strings and parameterize the arguments. Raw execution in the performance harness is fed checked-in lab scripts. |
+| SEC-04 | Source review | XSS | Admin shipment and scan components, MVC Razor views | Informational | Reviewed | Admin output uses Razor encoding, including API error details. The reviewed production views contain no `Html.Raw` or `MarkupString` call sites. |
+| SEC-05 | Source review | Insecure storage | `CourierBootstrap.cs`, `CourierDatabase.cs`, `ShipmentScanMapper.cs` | Medium | Accepted risk for this fictional lab | MAUI token uses platform secure storage. The Couchbase Lite data store persists scan metadata and notes without app-level encryption. Keep real personal data out of this store. |
+| SEC-06 | Source and Git history review | Hardcoded secrets | Historical `ApexPost.Web/appsettings.Development.json` | Medium | Rotation status unverified | `b74ab49` contains old demo account password settings. Historical integration-key settings also appear in `b74ab49`, `5d215ab` and `5ffe9f0`. Current credentials belong in local user secrets or environment variables. Confirm the old values were lab-only with the owner, and rotate any that were reused. |
+
+The feature branch audit command was `dotnet package list --project ApexPost.slnx --no-restore --vulnerable --include-transitive`. NuGet reported no vulnerable packages across the 17 solution projects from the configured NuGet source. The .NET SDK analyzers were enabled during verification.
+
+The assignment calls for scanner screenshots and a separate vulnerable demonstration for categories without real instances. Those evidence items remain pending.
+
+## Burp testing
+
+Manual evidence remains pending. The API automated tests cover token authentication, role authorization, courier upload ownership, cache behavior and the content-type header. Automated results do not establish Burp history or screenshots.

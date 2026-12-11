@@ -1,0 +1,67 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@inject AdminApi Api
+@inject NavigationManager Navigation
+
+<h1>Admin sign-in</h1>
+@if (Expired)
+{
+    <p role="alert">Your session has expired. Sign in again.</p>
+}
+@if (error is not null)
+{
+    <p role="alert">@error</p>
+}
+<EditForm Model="Input" FormName="admin-login" OnSubmit="SignInAsync">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <label>Admin access token
+        <InputText @bind-Value="Input.Token" type="password" autocomplete="off" spellcheck="false" />
+    </label>
+    <button type="submit">Sign in</button>
+</EditForm>
+
+@code {
+    [SupplyParameterFromQuery] public bool Expired { get; set; }
+    [SupplyParameterFromForm] private LoginInput Input { get; set; } = default!;
+    protected override void OnInitialized() => Input ??= new();
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    private string? error;
+
+    private async Task SignInAsync(EditContext context)
+    {
+        var valid = context.Validate();
+        var token = Input.Token.Trim();
+        Input.Token = "";
+        if (!valid)
+            return;
+        try
+        {
+            var session = await Api.VerifyAsync(token, Http.RequestAborted);
+            if (session.ExpiresAtUtc <= DateTimeOffset.UtcNow)
+            {
+                error = "Your token has expired.";
+                return;
+            }
+
+            var identity = new System.Security.Claims.ClaimsIdentity(
+                [new(System.Security.Claims.ClaimTypes.Role, "Admin")],
+                CookieAuthenticationDefaults.AuthenticationScheme);
+            var properties = new AuthenticationProperties { ExpiresUtc = session.ExpiresAtUtc };
+            properties.StoreTokens([new AuthenticationToken { Name = "access_token", Value = token }]);
+            await Http.SignInAsync(new System.Security.Claims.ClaimsPrincipal(identity), properties);
+            Navigation.NavigateTo("/");
+        }
+        catch (AdminApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    public sealed class LoginInput
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(3000)]
+        public string Token { get; set; } = "";
+    }
+}

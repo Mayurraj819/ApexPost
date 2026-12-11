@@ -1,0 +1,112 @@
+@page "/shipments/new"
+@page "/shipments/{Tracking}"
+@attribute [Authorize(Roles = "Admin")]
+@inject AdminApi Api
+@inject NavigationManager Navigation
+
+<p><a href="/">Back to shipments</a></p>
+<h1>@(Tracking is null ? "Create shipment" : $"Shipment {Tracking}")</h1>
+@if (error is not null)
+{
+    <p role="alert">@error</p>
+}
+@if (showForm)
+{
+    @if (status is not null)
+    {
+        <p>Status: @status</p>
+    }
+    <EditForm Model="Input" FormName="save-shipment" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        @if (Tracking is null)
+        {
+            <p><label>Tracking number <InputText @bind-Value="Input.TrackingNumber" required maxlength="12" /></label></p>
+        }
+        <p><label>Weight (kg) <InputNumber @bind-Value="Input.WeightKg" step="0.01" /></label></p>
+        <p><label>Recipient name <InputText @bind-Value="Input.RecipientName" /></label></p>
+        <p><label>Recipient phone <InputText @bind-Value="Input.RecipientPhone" /></label></p>
+        <p><label>Address <InputText @bind-Value="Input.Address" /></label></p>
+        <p><label>City <InputText @bind-Value="Input.City" /></label></p>
+        <button type="submit">Save shipment</button>
+    </EditForm>
+    @if (Tracking is not null)
+    {
+        <details>
+            <summary>Delete shipment</summary>
+            <p>Only shipments in Created status can be deleted.</p>
+            <EditForm Model="this" FormName="delete-shipment" OnSubmit="DeleteAsync">
+                <button type="submit">Confirm delete</button>
+            </EditForm>
+        </details>
+    }
+}
+@if (scans is not null)
+{
+    <h2>Scan history</h2>
+    <ScanHistory Entries="scans" @rendermode="InteractiveServer" />
+}
+
+@code {
+    [Parameter] public string? Tracking { get; set; }
+    [SupplyParameterFromForm(FormName = "save-shipment")] private ShipmentInput Input { get; set; } = default!;
+    protected override void OnInitialized() => Input ??= new();
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    private bool showForm;
+    private Scan[]? scans;
+    private string? status;
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        showForm = true;
+        if (Tracking is null || HttpMethods.IsPost(Http.Request.Method))
+            return;
+
+        showForm = false;
+        await ExecuteAsync(async (token, ct) =>
+        {
+            var shipment = await Api.GetAsync(Tracking, token, ct);
+            Input = new ShipmentInput
+            {
+                WeightKg = shipment.WeightKg,
+                RecipientName = shipment.Recipient.Name,
+                RecipientPhone = shipment.Recipient.Phone,
+                Address = shipment.Recipient.Address,
+                City = shipment.Recipient.City
+            };
+            status = shipment.Status;
+            showForm = true;
+            scans = await Api.ScansAsync(Tracking, token, ct);
+        });
+    }
+
+    private Task SaveAsync() => ExecuteAsync(async (token, ct) =>
+    {
+        var shipment = await Api.SaveAsync(Tracking, Input, token, ct);
+        Navigation.NavigateTo($"/shipments/{Uri.EscapeDataString(shipment.TrackingNumber)}");
+    });
+
+    private Task DeleteAsync() => ExecuteAsync(async (token, ct) =>
+    {
+        await Api.DeleteAsync(Tracking!, token, ct);
+        Navigation.NavigateTo("/");
+    });
+
+    private async Task ExecuteAsync(Func<string, CancellationToken, Task> action)
+    {
+        try
+        {
+            await action(await Http.GetTokenAsync("access_token") ?? "", Http.RequestAborted);
+        }
+        catch (AdminApiException ex) when (ex.Status == System.Net.HttpStatusCode.Unauthorized)
+        {
+            await Http.SignOutAsync();
+            Navigation.NavigateTo("/login?expired=true");
+        }
+        catch (AdminApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}
