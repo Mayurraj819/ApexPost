@@ -14,7 +14,7 @@ using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSerilog((_, logger) => logger.ReadFrom.Configuration(builder.Configuration)
     .Enrich.WithProperty("MachineName", Environment.MachineName)
-    .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName));
+    .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName), preserveStaticLogger: true);
 var securitySection = builder.Configuration.GetSection("ApexPost:Security");
 var securityOptions = securitySection.Get<WebSecurityOptions>() ?? new WebSecurityOptions();
 builder.Services.Configure<WebSecurityOptions>(securitySection);
@@ -144,11 +144,11 @@ if (args.Contains("--seed", StringComparer.OrdinalIgnoreCase))
 }
 
 app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSerilogRequestLogging(options =>
 {
+    options.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
     options.MessageTemplate = "HTTP {RequestMethod} {Route} returned {StatusCode} in {Elapsed:0.000} ms";
-    options.GetMessageTemplateProperties = (context, _, status, elapsed) =>
+    options.GetMessageTemplateProperties = (context, _, elapsed, status) =>
     [
         new Serilog.Events.LogEventProperty("RequestMethod", new Serilog.Events.ScalarValue(context.Request.Method)),
         new Serilog.Events.LogEventProperty("StatusCode", new Serilog.Events.ScalarValue(status)),
@@ -161,6 +161,7 @@ app.UseSerilogRequestLogging(options =>
         diagnostics.Set("ActorId", context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous");
     };
 });
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseMiddleware<MaintenanceModeMiddleware>();
 if (!app.Environment.IsDevelopment())
 {

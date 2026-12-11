@@ -45,6 +45,8 @@ public sealed class AdminSessionTests
     public async Task Request_log_omits_credentials_personal_data_and_raw_urls()
     {
         var directory = Directory.CreateTempSubdirectory("apexpost-log-test-");
+        var token = SecurityTokens.Create("Admin");
+        const string traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
         try
         {
             await using (var factory = new ApiFactory(authenticate: false).WithWebHostBuilder(builder =>
@@ -54,10 +56,8 @@ public sealed class AdminSessionTests
                 }))))
             {
                 using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
-                var token = SecurityTokens.Create("Admin");
                 client.DefaultRequestHeaders.Authorization = new("Bearer", token);
                 client.DefaultRequestHeaders.Add("X-Api-Key", "fictional-key-marker");
-                const string traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
                 client.DefaultRequestHeaders.Add("traceparent", $"00-{traceId}-00f067aa0ba902b7-01");
                 using var created = await client.PostAsJsonAsync("/api/v2/shipments?debug=fictional-query-marker", new
                 {
@@ -69,15 +69,19 @@ public sealed class AdminSessionTests
                     city = "Pune"
                 });
                 Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-                Assert.NotEmpty(directory.GetFiles("api-*.log"));
-                var log = await File.ReadAllTextAsync(Assert.Single(directory.GetFiles("api-*.log")).FullName);
-                Assert.Contains("\"StatusCode\":201", log);
-                Assert.Contains(traceId, log);
-                Assert.DoesNotContain(token, log);
-                Assert.DoesNotContain("fictional-key-marker", log);
-                Assert.DoesNotContain("fictional-query-marker", log);
-                Assert.DoesNotContain("Fictional Recipient Marker", log);
             }
+
+            var log = await File.ReadAllTextAsync(Assert.Single(directory.GetFiles("api-*.log")).FullName);
+            var events = log.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(line))
+                .ToArray();
+            Assert.Contains(events, entry => entry.GetProperty("Properties").TryGetProperty("StatusCode", out var code)
+                && code.TryGetInt32(out var number) && number == 201);
+            Assert.Contains(traceId, log);
+            Assert.DoesNotContain(token, log);
+            Assert.DoesNotContain("fictional-key-marker", log);
+            Assert.DoesNotContain("fictional-query-marker", log);
+            Assert.DoesNotContain("Fictional Recipient Marker", log);
         }
         finally
         {

@@ -17,7 +17,7 @@ using Microsoft.OpenApi;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSerilog((_, logger) => logger.ReadFrom.Configuration(builder.Configuration)
     .Enrich.WithProperty("MachineName", Environment.MachineName)
-    .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName));
+    .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName), preserveStaticLogger: true);
 var insights = builder.Configuration["ApplicationInsights:ConnectionString"];
 if (!string.IsNullOrWhiteSpace(insights))
 {
@@ -69,8 +69,9 @@ builder.Services.AddShipmentApiServices();
 var app = builder.Build();
 app.UseSerilogRequestLogging(options =>
 {
+    options.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
     options.MessageTemplate = "HTTP {RequestMethod} {Route} returned {StatusCode} in {Elapsed:0.000} ms";
-    options.GetMessageTemplateProperties = (context, _, status, elapsed) =>
+    options.GetMessageTemplateProperties = (context, _, elapsed, status) =>
     [
         new Serilog.Events.LogEventProperty("RequestMethod", new Serilog.Events.ScalarValue(context.Request.Method)),
         new Serilog.Events.LogEventProperty("StatusCode", new Serilog.Events.ScalarValue(status)),

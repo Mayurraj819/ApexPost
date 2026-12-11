@@ -245,3 +245,13 @@ not been claimed as completed by these documents.
 asynchronous audit polling or process-wide test configuration. SQL state isolation
 has been corrected, but a passing run does not establish complete determinism. See
 TESTING-STRATEGY.md section 7. No measured code-coverage percentage is claimed.
+
+## Week 6 Blazor Admin in Visual Studio
+
+1. Check out `week6-security-admin` and open `ApexPost.slnx`.
+2. Configure and migrate the local SQL Server database using the setup above. Configure the API's local SQL connection and JWT secrets using the existing [Part D setup](PARTD-START-HERE.md). Trust the ASP.NET Core HTTPS development certificate with `dotnet dev-certs https --trust`.
+3. In Visual Studio, set the solution to **Multiple startup projects** and start `ApexPost.Api` and `ApexPost.Admin` with their HTTPS profiles. The Admin app defaults to `https://localhost:7286` and calls `https://localhost:7268`. Change `Api:BaseAddress` in Admin settings if the API port changes.
+4. Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\partD\Copy-DevelopmentToken.ps1 -Role Admin -CourierId ADMIN-DEMO` from the solution root. Paste the local Admin token into the sign-in form.
+5. Follow the [feature walkthrough](ADMIN-PANEL.md) and [evidence index](docs/week6/README.md).
+
+AI usage disclosure. OpenAI Codex assisted with Week 6 implementation, testing and documentation.
