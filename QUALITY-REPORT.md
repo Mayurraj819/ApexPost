@@ -76,4 +76,15 @@ The reported zero applies to SonarQube's configured New Code scope. Overall Reli
 
 ## Post-remediation SonarQube rescan
 
-The [post-fix Issues screenshot](docs/week6/screenshots/sonarqube-after-s6444.webp) shows 79 Open or Confirmed issues, with 0 Security, 39 Reliability and 40 Maintainability issues. The earlier Week 6 scan showed 2 open Security issues. Both `S6444` findings were addressed in the [regex timeout commit](https://github.com/Mayurraj819/ApexPost/commit/b0ceb67bb13e39b95e8ecfab8dc2b2cfe51bf195). This screenshot does not display the post-fix quality gate or coverage, so the earlier dashboard measurements remain labeled as snapshots of their own analyses.
+The [post-fix Issues screenshot](docs/week6/screenshots/sonarqube-after-s6444.webp) shows 79 Open or Confirmed issues, with 0 Security, 39 Reliability and 40 Maintainability issues. The earlier Week 6 scan showed 2 open Security issues. Both `S6444` findings were addressed in the [regex timeout commit](https://github.com/Mayurraj819/ApexPost/commit/b0ceb67bb13e39b95e8ecfab8dc2b2cfe51bf195). The [post-fix Overall Code summary](docs/week6/screenshots/sonarqube-week6-post-fix-summary.webp) confirms the quality gate and coverage for this rescan.
+
+| Overall metric | Baseline | Week 6 before regex fix | Week 6 after regex fix |
+|---|---:|---:|---:|
+| Quality gate | Passed | Passed | Passed |
+| Security issues | 2 (B) | 2 (B) | 0 (A) |
+| Reliability issues | 37 (D) | 39 (D) | 39 (D) |
+| Maintainability issues | 33 (A) | 42 (A) | 40 (A) |
+| Coverage | No report imported | 74.2% | 74.4% |
+| Duplication | 1.6% | 1.7% | 1.7% |
+
+The observed coverage difference between the two Week 6 analyses is 0.2 percentage points. The screenshot alone does not establish the cause. The baseline had no coverage report, so a baseline-to-feature coverage change remains unmeasured.
