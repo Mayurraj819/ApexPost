@@ -4,9 +4,9 @@ Baseline source is commit `fb201ee484a3d1a0038f98bcb5d7062ecc195`. Run the basel
 
 | SonarQube measurement | Baseline | Feature branch |
 |---|---|---|
-| Quality gate | Pending analysis | Pending analysis |
-| Bugs, vulnerabilities, hotspots and smells | Pending analysis | Pending analysis |
-| Coverage and duplication | Pending analysis | Pending analysis |
+| Quality gate | Passed | Passed |
+| Open Security / Reliability / Maintainability issues | 2 / 37 / 33 | 2 / 39 / 42 |
+| Coverage and duplication | No coverage imported / 1.6% | 74.2% / 1.7% |
 | Technical debt and ratio | Pending analysis | Pending analysis |
 | Cognitive complexity of `UploadAsync` | Pending analysis | Pending analysis |
 
@@ -41,4 +41,21 @@ The first SonarQube scan used baseline commit `fb201ee` in the `apexpost-week6` 
 | Coverage displayed | 0.0% (no coverage report imported) |
 | Lines of code | About 6.7k |
 
-The [baseline Overall Code summary](docs/week6/screenshots/sonarqube-before-summary.webp) shows 2 open Security issues (B), 37 open Reliability issues (D), and 33 open Maintainability issues (A). It also shows 0 accepted issues and 0 security hotspots. Technical debt, method-level complexity, coverage import and the feature-branch comparison still need evidence.
+The [baseline Overall Code summary](docs/week6/screenshots/sonarqube-before-summary.webp) shows 2 open Security issues (B), 37 open Reliability issues (D), and 33 open Maintainability issues (A). It also shows 0 accepted issues and 0 security hotspots. Technical debt, method-level complexity and baseline coverage import still need evidence.
+
+## Week 6 feature comparison
+
+[Week 6 Overall Code summary](docs/week6/screenshots/sonarqube-week6-summary.webp). This was the `week6` analysis version of the same `apexpost-week6` project.
+
+| Overall metric | Baseline | Week 6 |
+|---|---:|---:|
+| Quality gate | Passed | Passed |
+| Security open issues | 2 (B) | 2 (B) |
+| Reliability open issues | 37 (D) | 39 (D) |
+| Maintainability open issues | 33 (A) | 42 (A) |
+| Accepted issues | 0 | 0 |
+| Duplication | 1.6% | 1.7% |
+| Coverage | No report imported | 74.2% |
+| Lines of code | About 6.7k | About 7.2k |
+
+The data shows two additional Reliability issues and nine additional Maintainability issues alongside an increase in analyzed lines. The screenshot does not identify which findings are on New Code. Baseline coverage was not imported, so no coverage delta can be calculated. The New Code results, Week 6 hotspot count, technical debt and method-level complexity measurements remain to be captured.
