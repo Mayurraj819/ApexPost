@@ -10,7 +10,7 @@ Baseline source is commit `fb201ee484a3d1a0038f98bcb5d7062ecc195`. Run the basel
 | Technical debt and ratio | Pending analysis | Pending analysis |
 | Cognitive complexity of `UploadAsync` | Pending analysis | Pending analysis |
 
-Configure a proposed gate with new-code coverage of at least 70%, no new Critical or Blocker findings, and 100% review of new security hotspots. Record the exact conditions supported by the local edition. On Community Build, analyze baseline first on the same project if branch analysis is unavailable. No Sonar rules were suppressed.
+Configure a proposed gate with new-code coverage of at least 70%, no new Critical or Blocker findings, and 100% review of new security hotspots. The gate actually applied by the local instance is documented below. On Community Build, analyze baseline first on the same project if branch analysis is unavailable. No Sonar rules were suppressed.
 
 With SonarScanner for .NET installed and local SonarQube running, set a local process environment variable `SONAR_TOKEN` and execute the following from each checkout root. Point SQL-backed tests at a private test instance. Set `APEXPOST_TEST_SQLSERVER` as described in the existing integration test instructions.
 
@@ -110,3 +110,16 @@ The prior 205-pass Windows run predates these changes. Record the subsequent bui
 ### Maintainability rescan
 
 The [post-fix Issues screenshot](docs/week6/screenshots/sonarqube-maintainability-findings-after.webp) shows 32 open or confirmed Maintainability issues, down from 40 in the before screenshot, and zero displayed effort for those filtered findings. The previous Blocker, global Admin type finding, and line-25 redirect array finding are absent from the visible top-priority list. An array finding remains at line 52 in `AdminPanelTests.cs`, on a different expression. The aggregate decrease does not establish attribution for every closed issue. The [Overall Code summary from the same rescan](docs/week6/screenshots/sonarqube-maintainability-rescan-summary.webp) shows 74.2% coverage, 1.7% duplication, 0 open Security issues (A), 38 Reliability issues (D), 32 Maintainability issues (A), 0 accepted issues, and 0 Security Hotspots. The [Overview for this rescan](docs/week6/screenshots/sonarqube-maintainability-rescan-gate.webp) verifies **Quality Gate Passed**, **70 overall issues**, **74.2% overall coverage**, and **1.7% duplication**. The screenshot confirms the configured gate outcome. It does not display the individual gate thresholds.
+
+## Assigned quality gate and conditions
+
+The [project gate assignment](docs/week6/screenshots/sonarqube-assigned-quality-gate.webp) confirms that ApexPost follows the instance default, **Sonar way (Built-in)**. The [condition settings](docs/week6/screenshots/sonarqube-sonar-way-conditions.webp) show four conditions on New Code:
+
+| Metric | Condition |
+|---|---|
+| Issues | 0 new issues |
+| Security hotspots | All new hotspots reviewed |
+| Coverage | At least 80.0% |
+| Duplicated lines | At most 3.0% |
+
+The latest recorded gate result is Passed. The 74.2% coverage figure is Overall Code. The captured New Code view reported insufficient lines to compute coverage. A gate named Week6 Training Quality Gate is visible in the list, but the project assignment screenshot shows Sonar way as the active gate.
