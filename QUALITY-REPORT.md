@@ -58,4 +58,18 @@ The [baseline Overall Code summary](docs/week6/screenshots/sonarqube-before-summ
 | Coverage | No report imported | 74.2% |
 | Lines of code | About 6.7k | About 7.2k |
 
-The data shows two additional Reliability issues and nine additional Maintainability issues alongside an increase in analyzed lines. The screenshot does not identify which findings are on New Code. Baseline coverage was not imported, so no coverage delta can be calculated. The New Code results, Week 6 hotspot count, technical debt and method-level complexity measurements remain to be captured.
+The data shows two additional Reliability issues and nine additional Maintainability issues alongside an increase in analyzed lines. The screenshot does not identify which findings are on New Code. Baseline coverage was not imported, so no coverage delta can be calculated. The Overall Code Week 6 hotspot count, technical debt and method-level complexity measurements remain to be captured.
+
+## Week 6 New Code summary
+
+[New Code dashboard screenshot](docs/week6/screenshots/sonarqube-week6-new-code.webp). The dashboard labels the New Code period **Since baseline**.
+
+| New Code metric | Reported result |
+|---|---|
+| New issues | 0 |
+| Accepted issues | 0 |
+| Security hotspots | 0 |
+| Coverage | Insufficient lines to compute |
+| Duplication | Not computed |
+
+The reported zero applies to SonarQube's configured New Code scope. Overall Reliability and Maintainability counts increased, so verify the scope against the Git diff before treating zero new issues as evidence for the entire branch. The 74.2% coverage figure applies to Overall Code.
