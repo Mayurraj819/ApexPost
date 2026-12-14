@@ -73,3 +73,7 @@ The data shows two additional Reliability issues and nine additional Maintainabi
 | Duplication | Not computed |
 
 The reported zero applies to SonarQube's configured New Code scope. Overall Reliability and Maintainability counts increased, so verify the scope against the Git diff before treating zero new issues as evidence for the entire branch. The 74.2% coverage figure applies to Overall Code.
+
+## Post-remediation SonarQube rescan
+
+The [post-fix Issues screenshot](docs/week6/screenshots/sonarqube-after-s6444.webp) shows 79 Open or Confirmed issues, with 0 Security, 39 Reliability and 40 Maintainability issues. The earlier Week 6 scan showed 2 open Security issues. Both `S6444` findings were addressed in the [regex timeout commit](https://github.com/Mayurraj819/ApexPost/commit/b0ceb67bb13e39b95e8ecfab8dc2b2cfe51bf195). This screenshot does not display the post-fix quality gate or coverage, so the earlier dashboard measurements remain labeled as snapshots of their own analyses.
