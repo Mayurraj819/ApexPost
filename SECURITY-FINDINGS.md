@@ -17,7 +17,7 @@ The original screenshots capture the two findings before remediation. [Fix commi
 
 ## Burp testing
 
-The [Burp Proxy HTTP history capture](docs/week6/screenshots/burp-local-swagger-http-history.png) verifies setup against the developer's localhost API: `GET /swagger/index.html` returned HTTP 200 over TLS on `localhost:7268`, with loopback IP `127.0.0.1` and Burp listener port `8080`. This is a proxy connectivity check. The unauthenticated shipment-list check is recorded below. Other manual security checks remain pending. The API automated tests cover token authentication, role authorization, courier upload ownership, cache behavior and the content-type header. Automated results do not establish Burp history or screenshots.
+The [Burp Proxy HTTP history capture](docs/week6/screenshots/burp-local-swagger-http-history.png) verifies setup against the developer's localhost API: `GET /swagger/index.html` returned HTTP 200 over TLS on `localhost:7268`, with loopback IP `127.0.0.1` and Burp listener port `8080`. This is a proxy connectivity check. The unauthenticated and authenticated shipment-list checks are recorded below. Other manual security checks remain pending. The API automated tests cover token authentication, role authorization, courier upload ownership, cache behavior and the content-type header. Automated results do not establish Burp history or screenshots.
 
 ### Missing bearer token
 
@@ -26,3 +26,11 @@ The [Burp Proxy HTTP history capture](docs/week6/screenshots/burp-local-swagger-
 | `GET https://localhost:7268/api/v2/shipments` without an Authorization header | `401 Unauthorized` and a Bearer challenge | `401 Unauthorized`, `WWW-Authenticate: Bearer`, `application/problem+json`, and `X-Content-Type-Options: nosniff` | [Burp request and response](docs/week6/screenshots/burp-shipments-missing-token-401.png) |
 
 The response contains a trace ID and reports that a valid, unexpired bearer token is required. No shipment data is shown. The `nosniff` check applies to this API response.
+
+### Valid Admin bearer token
+
+| Request | Expected | Actual | Evidence |
+|---|---|---|---|
+| `GET https://localhost:7268/api/v2/shipments` with a valid local Admin JWT in Swagger | `200 OK` | Burp history shows `200` for the authenticated request and the earlier `401` for the same route | [Burp HTTP history](docs/week6/screenshots/burp-shipments-admin-token-200.png) |
+
+Only the history rows were captured for the authenticated call. The bearer token was kept out of the screenshot.
