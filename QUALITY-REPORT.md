@@ -28,3 +28,17 @@ The shipment service separates route/time rejection from scan identity compariso
 ## Automated verification
 
 The .NET 10 solution built with SDK analyzers enabled, with zero warnings and zero errors. NuGet found no vulnerable packages in the 17 restored solution projects at verification time. The full test run on Linux exercised the API transport, Blazor form posts through a test API transport, courier integration, and existing unit tests. The SQL-backed tests require a private SQL Server configured through `APEXPOST_TEST_SQLSERVER`; the same 35 cases failed at database setup on the baseline and branch. The OpenCover outputs are partial until those tests can run against SQL Server.
+
+## Initial baseline snapshot
+
+The first SonarQube scan used baseline commit `fb201ee` in the `apexpost-week6` project. [Baseline dashboard screenshot](docs/week6/screenshots/sonarqube-before-overview.webp).
+
+| Overall metric | Observed baseline |
+|---|---:|
+| Quality gate | Passed |
+| Total issues | 72 |
+| Duplications | 1.6% |
+| Coverage displayed | 0.0% (no coverage report imported) |
+| Lines of code | About 6.7k |
+
+The screenshot shows the aggregate issue count. The issue breakdown, technical debt, complexity measurements, the coverage-enabled baseline and the feature-branch comparison still need evidence.
