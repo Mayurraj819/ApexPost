@@ -3,7 +3,7 @@
 | Investigation | Code location | Hypothesis to verify | Evidence status |
 |---|---|---|---|
 | Data-specific duplicate tracking conflict | `ShipmentsV2Controller.Create` and `ShipmentApiService.CreateAsync` | Submitting a tracking number that already exists should produce a conflict while leaving the original shipment in place. | Manual outcome captured. Conditional breakpoint or trace evidence and a regression result are still pending. |
-| Shipment list CPU cost | `ShipmentApiService.ListAsync` | The old projection repeatedly traversed the latest-scan result. Compare CPU usage for the same seeded page before and after the indexed lookup. | Post-refactor Visual Studio CPU capture recorded. Matched baseline measurement pending. |
+| Shipment list CPU cost | `ShipmentApiService.ListAsync` | The old projection repeatedly traversed the latest-scan result. Compare CPU usage for the same seeded page before and after the indexed lookup. | Baseline and post-refactor CPU captures recorded. A matched benchmark remains pending. |
 | Dump triage | Running local ApexPost API | Identify a retained object or blocked thread from a repeatable symptom with a heap snapshot and stack evidence. | Capture and root cause pending |
 
 For each completed investigation record the symptom, hypothesis, tools, observed evidence, root cause, fix and the relevant regression result. Keep dump files outside Git. Store screenshots or redacted command output in `docs/week6/`.
@@ -18,3 +18,9 @@ The [shipment list](docs/week6/screenshots/admin-shipment-list.webp) shows the t
 The developer reported that the shipment page loaded quickly on repeat. We used Visual Studio's CPU Usage Call Tree to check whether the list path appeared in the API profile. The [recorded call tree](docs/week6/screenshots/visual-studio-shipment-list-cpu.png) is filtered to `ListAsync` and shows ApexPost Infrastructure and API frames. A visible matching Infrastructure row shows Total CPU **1 (0.35%)** and Self CPU **0 (0.00%)**. The capture contains truncated names and a symbol-file warning.
 
 This post-refactor sample confirms that the request path appeared during profiling. It provides too few samples to classify `ListAsync` as a bottleneck or quantify the indexed lookup's effect. A comparable baseline capture under the same workload is still needed for a measured before/after claim. CPU samples also do not measure elapsed time waiting on SQL Server.
+
+### Baseline API CPU capture
+
+The developer checked out baseline commit `fb201ee`, confirmed the v2 shipment list returned HTTP 200 in Swagger, and attached the CPU profiler to the process listening on API port 7268. The [baseline call tree](docs/week6/screenshots/visual-studio-shipment-list-cpu-baseline.png) shows ApexPost API and Infrastructure frames in the Database category, with a visible Infrastructure row showing 25 Total CPU units (4.61%) and 0 Self CPU units. Symbol resolution warnings and truncated labels prevent attributing that number to a specific method with certainty.
+
+The earlier Week 6 trace used Admin page reloads. This baseline trace used direct Swagger requests. The captures support two separate observations and do not quantify a CPU change between revisions. A matched comparison requires direct v2 list requests on both revisions with the same data, request count, and capture method.
