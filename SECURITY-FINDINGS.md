@@ -48,4 +48,8 @@ Burp captured HTTP 200 over TLS for the unauthenticated Web sign-in page on `htt
 | `Referrer-Policy` | `no-referrer` |
 | `Cache-Control` | `no-cache, no-store` |
 
-The [cropped Burp response screenshot](docs/week6/screenshots/burp-web-https-response-headers.png) shows the request and HTTP 200 history row, CSP, HSTS, nosniff, frame protection, referrer policy, and a correlation ID. Cache-Control was transcribed from the original response. The crop excludes the antiforgery cookie value. This was a sign-in page response before a session was established, so it does not verify authentication-cookie attributes.
+The [cropped Burp response screenshot](docs/week6/screenshots/burp-web-https-response-headers.png) shows the request and HTTP 200 history row, CSP, HSTS, nosniff, frame protection, referrer policy, and a correlation ID. Cache-Control was transcribed from the original response. The crop excludes the antiforgery cookie value. This was a sign-in page response before a session was established. The authentication-cookie attributes were checked separately below.
+
+### Web authentication-cookie attributes
+
+A successful local demo login through Burp returned `302` for `POST /Account/Login`, followed by `200` for `GET /Home/Dashboard`. The 302 response issued `ApexPost.Auth` with `Path=/`, `Secure`, `HttpOnly`, and `SameSite=Lax`, as observed in the raw response. The original capture contains part of the authentication cookie value, so this report records only its attributes.
