@@ -34,3 +34,18 @@ The response contains a trace ID and reports that a valid, unexpired bearer toke
 | `GET https://localhost:7268/api/v2/shipments` with a valid local Admin JWT in Swagger | `200 OK` | Burp history shows `200` for the authenticated request and the earlier `401` for the same route | [Burp HTTP history](docs/week6/screenshots/burp-shipments-admin-token-200.png) |
 
 Only the history rows were captured for the authenticated call. The bearer token was kept out of the screenshot.
+
+### Web app response headers
+
+Burp captured HTTP 200 over TLS for the unauthenticated Web sign-in page on `https://localhost:7269/account/login?ReturnUrl=%2F`.
+
+| Header | Observed value |
+|---|---|
+| `Content-Security-Policy` | `default-src 'self'; frame-ancestors 'none'; form-action 'self'` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Strict-Transport-Security` | `max-age=15552000; includeSubDomains` |
+| `X-Frame-Options` | `DENY` |
+| `Referrer-Policy` | `no-referrer` |
+| `Cache-Control` | `no-cache, no-store` |
+
+These values were transcribed from the local Burp response screenshot. The source image is excluded because it shows an antiforgery cookie value. This was a sign-in page response before a session was established, so it does not verify authentication-cookie attributes.
