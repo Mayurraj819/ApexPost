@@ -8,10 +8,12 @@
 | SEC-04 | Source review | XSS | Admin shipment and scan components, MVC Razor views | Informational | Reviewed | Admin output uses Razor encoding, including API error details. The reviewed production views contain no `Html.Raw` or `MarkupString` call sites. |
 | SEC-05 | Source review | Insecure storage | `CourierBootstrap.cs`, `CourierDatabase.cs`, `ShipmentScanMapper.cs` | Medium | Accepted risk for this fictional lab | MAUI token uses platform secure storage. The Couchbase Lite data store persists scan metadata and notes without app-level encryption. Keep real personal data out of this store. |
 | SEC-06 | Source and Git history review | Hardcoded secrets | Historical `ApexPost.Web/appsettings.Development.json` | Medium | Rotation status unverified | `b74ab49` contains old demo account password settings. Historical integration-key settings also appear in `b74ab49`, `5d215ab` and `5ffe9f0`. Current credentials belong in local user secrets or environment variables. Confirm the old values were lab-only with the owner, and rotate any that were reused. |
+| SEC-07 | SonarQube `S6444` | Regex execution timeout | `TrackedShipment.cs`, tracking validation (line 40 in scan) | Not visible in capture | Fix implemented, rescan pending | Added a 100 ms timeout and retained the existing pattern. [Finding](docs/week6/screenshots/sonarqube-s6444-tracking.webp). |
+| SEC-08 | SonarQube `S6444` | Regex execution timeout | `TrackedShipment.cs`, phone validation (line 66 in scan) | Not visible in capture | Fix implemented, rescan pending | Added the same timeout and retained the existing pattern. [Finding](docs/week6/screenshots/sonarqube-s6444-phone.webp). |
 
 The feature branch audit command was `dotnet package list --project ApexPost.slnx --no-restore --vulnerable --include-transitive`. NuGet reported no vulnerable packages across the 17 solution projects from the configured NuGet source. The .NET SDK analyzers were enabled during verification.
 
-The assignment calls for scanner screenshots and a separate vulnerable demonstration for categories without real instances. Those evidence items remain pending.
+The linked screenshots capture the two findings before remediation. A follow-up SonarQube scan is required to verify closure.
 
 ## Burp testing
 
