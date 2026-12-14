@@ -123,3 +123,7 @@ The [project gate assignment](docs/week6/screenshots/sonarqube-assigned-quality-
 | Duplicated lines | At most 3.0% |
 
 The latest recorded gate result is Passed. The 74.2% coverage figure is Overall Code. The captured New Code view reported insufficient lines to compute coverage. A gate named Week6 Training Quality Gate is visible in the list, but the project assignment screenshot shows Sonar way as the active gate.
+
+## Week 6 technical debt measures
+
+The [Maintainability Measures capture](docs/week6/screenshots/sonarqube-maintainability-debt.webp) reports **0 New Code debt**, **0.0% New Code debt ratio**, and an **A New Code maintainability rating**. The Overall Code section reports **32 issues** and **0 debt**. The Overall Code debt ratio falls below the captured viewport. Baseline debt and debt ratio were not captured. Open issues remain even though the reported remediation effort is zero in this snapshot.
