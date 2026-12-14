@@ -2,14 +2,14 @@
 
 | Investigation | Code location | Hypothesis to verify | Evidence status |
 |---|---|---|---|
-| Data-specific duplicate tracking conflict | `ShipmentsV2Controller.Create` and `ShipmentApiService.CreateAsync` | Submitting a tracking number that already exists should produce a conflict while leaving the original shipment in place. | Manual outcome captured. Conditional breakpoint or trace evidence and a regression result are still pending. |
+| Data-specific duplicate tracking conflict | `ShipmentsV2Controller.Create` and `ShipmentApiService.CreateAsync` | Submitting a tracking number that already exists should produce a conflict while leaving the original shipment in place. | Conditional breakpoint and manual conflict outcome captured. The full Windows test suite passed. |
 | Shipment list CPU cost | `ShipmentApiService.ListAsync` | The old projection repeatedly traversed the latest-scan result. Compare CPU usage for the same seeded page before and after the indexed lookup. | Baseline and post-refactor CPU captures recorded. A matched benchmark remains pending. |
 | Dump triage | Running local ApexPost API | Identify a retained object or blocked thread from a repeatable symptom with a heap snapshot and stack evidence. | Capture and root cause pending |
 
 For each completed investigation record the symptom, hypothesis, tools, observed evidence, root cause, fix and the relevant regression result. Keep dump files outside Git. Store screenshots or redacted command output in `docs/week6/`.
 
 
-## Existing evidence for investigation 1
+## Investigation 1 — Duplicate tracking conflict
 
 The [shipment list](docs/week6/screenshots/admin-shipment-list.webp) shows the tracking number before the duplicate attempt. The [duplicate form screenshot](docs/week6/screenshots/duplicate-tracking-message.webp) shows the same number and the unique-value conflict message. The developer separately reported hitting the v2 shipment GET breakpoint while investigating the details flow. That breakpoint verified the read path. The duplicate screenshot verifies the user-visible conflict, while the failing persistence step and exact HTTP status were not shown in the capture.
 
@@ -30,3 +30,7 @@ The earlier Week 6 trace used Admin page reloads. This baseline trace used direc
 The developer captured a dump of the running Week 6 API and opened it in Visual Studio with the managed debugger. The [Threads and Call Stack screenshot](docs/week6/screenshots/visual-studio-apexpost-api-dump-threads.webp) shows 25 threads and the selected main thread waiting on an async operation at `Program.cs:126` (`app.Run()`).
 
 For a running ASP.NET Core host, this stack is consistent with waiting for shutdown. It does not demonstrate a hung request, retained object, deadlock, or memory leak. This is a reference snapshot. A root-cause investigation still requires a repeatable symptom and evidence from that state. The raw dump remains local.
+
+### Conditional breakpoint evidence
+
+The [Visual Studio capture](docs/week6/screenshots/duplicate-tracking-conditional-breakpoint.webp) shows the API paused in `ShipmentsV2Controller.Create` at the call to `service.CreateAsync`. The breakpoint condition is `request.TrackingNumber == "APX-75138167"`, and Watch shows the same tracking number. Combined with the earlier form screenshot for that number, it documents both the incoming request at the API and the user-visible duplicate conflict. The breakpoint is before persistence and does not show the underlying exception or HTTP response. The [Windows full-suite result](QUALITY-REPORT.md#windows-full-suite-verification) separately records 205 passed, 0 failed and 0 skipped.
