@@ -88,3 +88,9 @@ The [post-fix Issues screenshot](docs/week6/screenshots/sonarqube-after-s6444.we
 | Duplication | 1.6% | 1.7% | 1.7% |
 
 The observed coverage difference between the two Week 6 analyses is 0.2 percentage points. The screenshot alone does not establish the cause. The baseline had no coverage report, so a baseline-to-feature coverage change remains unmeasured.
+
+## Windows full-suite verification
+
+After removing the incomplete local Application Insights setting, the targeted Admin session rerun returned 6 passed. The subsequent Windows solution run recorded in the [test summary screenshot](docs/week6/screenshots/windows-full-suite-205-passed.png) reports **205 succeeded, 0 failed, 0 skipped**. The test duration was 67.0 seconds and the overall build succeeded in 71.0 seconds.
+
+Command used: `dotnet test ApexPost.slnx --logger "trx" --results-directory TestResults-Week6-Rerun`. This is a separate Windows run from the earlier cloud test run that could not initialize SQL-backed tests. The TRX files remain local. The result does not verify live Azure export.
