@@ -7,7 +7,7 @@ Baseline source is commit `fb201ee484a3d1a0038f98bcb5d7062ecc195`. Run the basel
 | Quality gate | Passed | Passed |
 | Open Security / Reliability / Maintainability issues | 2 / 37 / 33 | 2 / 39 / 42 |
 | Coverage and duplication | No coverage imported / 1.6% | 74.2% / 1.7% |
-| Technical debt and ratio | Pending analysis | Pending analysis |
+| Technical debt and ratio | Not captured | 0 / 0.0% (latest scan) |
 | Cognitive complexity of `UploadAsync` | Pending analysis | Pending analysis |
 
 Configure a proposed gate with new-code coverage of at least 70%, no new Critical or Blocker findings, and 100% review of new security hotspots. The gate actually applied by the local instance is documented below. On Community Build, analyze baseline first on the same project if branch analysis is unavailable. No Sonar rules were suppressed.
@@ -126,4 +126,4 @@ The latest recorded gate result is Passed. The 74.2% coverage figure is Overall 
 
 ## Week 6 technical debt measures
 
-The [Maintainability Measures capture](docs/week6/screenshots/sonarqube-maintainability-debt.webp) reports **0 New Code debt**, **0.0% New Code debt ratio**, and an **A New Code maintainability rating**. The Overall Code section reports **32 issues** and **0 debt**. The Overall Code debt ratio falls below the captured viewport. Baseline debt and debt ratio were not captured. Open issues remain even though the reported remediation effort is zero in this snapshot.
+The [Maintainability Measures capture](docs/week6/screenshots/sonarqube-maintainability-debt.webp) reports **0 New Code debt**, **0.0% New Code debt ratio**, and an **A New Code maintainability rating**. The [Overall Code debt-ratio capture](docs/week6/screenshots/sonarqube-overall-debt-ratio.webp) reports **32 issues**, **0 debt**, **0.0% debt ratio**, and an **A maintainability rating**. Baseline debt and debt ratio were not captured. Open issues remain even though the reported remediation effort is zero in this snapshot.
