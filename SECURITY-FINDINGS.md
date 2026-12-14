@@ -17,4 +17,4 @@ The original screenshots capture the two findings before remediation. [Fix commi
 
 ## Burp testing
 
-Manual evidence remains pending. The API automated tests cover token authentication, role authorization, courier upload ownership, cache behavior and the content-type header. Automated results do not establish Burp history or screenshots.
+The [Burp Proxy HTTP history capture](docs/week6/screenshots/burp-local-swagger-http-history.png) verifies setup against the developer's localhost API: `GET /swagger/index.html` returned HTTP 200 over TLS on `localhost:7268`, with loopback IP `127.0.0.1` and Burp listener port `8080`. This is a proxy connectivity check. Individual runtime security-check captures remain pending. The API automated tests cover token authentication, role authorization, courier upload ownership, cache behavior and the content-type header. Automated results do not establish Burp history or screenshots.
