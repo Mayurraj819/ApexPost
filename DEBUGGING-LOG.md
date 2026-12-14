@@ -24,3 +24,9 @@ This post-refactor sample confirms that the request path appeared during profili
 The developer checked out baseline commit `fb201ee`, confirmed the v2 shipment list returned HTTP 200 in Swagger, and attached the CPU profiler to the process listening on API port 7268. The [baseline call tree](docs/week6/screenshots/visual-studio-shipment-list-cpu-baseline.png) shows ApexPost API and Infrastructure frames in the Database category, with a visible Infrastructure row showing 25 Total CPU units (4.61%) and 0 Self CPU units. Symbol resolution warnings and truncated labels prevent attributing that number to a specific method with certainty.
 
 The earlier Week 6 trace used Admin page reloads. This baseline trace used direct Swagger requests. The captures support two separate observations and do not quantify a CPU change between revisions. A matched comparison requires direct v2 list requests on both revisions with the same data, request count, and capture method.
+
+### Investigation 3 — Managed dump triage
+
+The developer captured a dump of the running Week 6 API and opened it in Visual Studio with the managed debugger. The [Threads and Call Stack screenshot](docs/week6/screenshots/visual-studio-apexpost-api-dump-threads.webp) shows 25 threads and the selected main thread waiting on an async operation at `Program.cs:126` (`app.Run()`).
+
+For a running ASP.NET Core host, this stack is consistent with waiting for shutdown. It does not demonstrate a hung request, retained object, deadlock, or memory leak. This is a reference snapshot. A root-cause investigation still requires a repeatable symptom and evidence from that state. The raw dump remains local.
