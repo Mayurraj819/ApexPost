@@ -11,3 +11,7 @@ Set the connection string using API user secrets. Start API and Admin over HTTPS
 The `Request_log_omits_credentials_personal_data_and_raw_urls` regression checks that a valid W3C trace ID and HTTP status reach the rolling JSON log while the token, API key, query value and recipient name are omitted.
 
 Live Azure Monitor trace, metric and exception screenshots are pending a configured private telemetry resource.
+
+## Local structured request evidence
+
+The [Serilog JSON screenshot](docs/week6/screenshots/serilog-shipment-request.png) records a shipment-list `GET` in Development with HTTP `200`, elapsed time of approximately `4253.09 ms`, and separate `TraceId`, `SpanId`, and `CorrelationId` fields. The trace and correlation IDs match in this event. The log also shows the route template and the demo actor identifier. This is one API request sample, not a latency benchmark or a cross-component trace. The corresponding Admin-to-API trace and exported custom metric remain pending.
