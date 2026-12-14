@@ -41,4 +41,4 @@ The first SonarQube scan used baseline commit `fb201ee` in the `apexpost-week6` 
 | Coverage displayed | 0.0% (no coverage report imported) |
 | Lines of code | About 6.7k |
 
-The screenshot shows the aggregate issue count. The issue breakdown, technical debt, complexity measurements, the coverage-enabled baseline and the feature-branch comparison still need evidence.
+The [baseline Overall Code summary](docs/week6/screenshots/sonarqube-before-summary.webp) shows 2 open Security issues (B), 37 open Reliability issues (D), and 33 open Maintainability issues (A). It also shows 0 accepted issues and 0 security hotspots. Technical debt, method-level complexity, coverage import and the feature-branch comparison still need evidence.
