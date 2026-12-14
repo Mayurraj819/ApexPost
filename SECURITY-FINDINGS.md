@@ -48,4 +48,4 @@ Burp captured HTTP 200 over TLS for the unauthenticated Web sign-in page on `htt
 | `Referrer-Policy` | `no-referrer` |
 | `Cache-Control` | `no-cache, no-store` |
 
-These values were transcribed from the local Burp response screenshot. The source image is excluded because it shows an antiforgery cookie value. This was a sign-in page response before a session was established, so it does not verify authentication-cookie attributes.
+The [cropped Burp response screenshot](docs/week6/screenshots/burp-web-https-response-headers.png) shows the request and HTTP 200 history row, CSP, HSTS, nosniff, frame protection, referrer policy, and a correlation ID. Cache-Control was transcribed from the original response. The crop excludes the antiforgery cookie value. This was a sign-in page response before a session was established, so it does not verify authentication-cookie attributes.
