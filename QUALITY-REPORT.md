@@ -97,7 +97,7 @@ Command used: `dotnet test ApexPost.slnx --logger "trx" --results-directory Test
 
 ## Three maintainability findings addressed
 
-The [before screenshot](docs/week6/screenshots/sonarqube-maintainability-findings-before.webp) records the three SonarQube findings below. Source changes are implemented. A post-fix SonarQube scan is required to verify closure and capture the updated gate.
+The [before screenshot](docs/week6/screenshots/sonarqube-maintainability-findings-before.webp) records the three SonarQube findings below. Source changes are in commit `d6dcffe`. The post-fix Issues capture is linked below.
 
 | Finding | Severity shown | Change |
 |---|---|---|
@@ -106,3 +106,7 @@ The [before screenshot](docs/week6/screenshots/sonarqube-maintainability-finding
 | Repeated redirect status array in `AdminPanelTests` | Info | Use a shared static readonly array for the 302/303 assertions. |
 
 The prior 205-pass Windows run predates these changes. Record the subsequent build, test, and analysis outcomes separately.
+
+### Maintainability rescan
+
+The [post-fix Issues screenshot](docs/week6/screenshots/sonarqube-maintainability-findings-after.webp) shows 32 open or confirmed Maintainability issues, down from 40 in the before screenshot, and zero displayed effort for those filtered findings. The previous Blocker, global Admin type finding, and line-25 redirect array finding are absent from the visible top-priority list. An array finding remains at line 52 in `AdminPanelTests.cs`, on a different expression. The aggregate decrease does not establish attribution for every closed issue. The latest quality-gate and coverage values are not visible in this Issues capture.
