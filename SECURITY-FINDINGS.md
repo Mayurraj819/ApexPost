@@ -53,3 +53,7 @@ The [cropped Burp response screenshot](docs/week6/screenshots/burp-web-https-res
 ### Web authentication-cookie attributes
 
 A successful local demo login through Burp returned `302` for `POST /Account/Login`, followed by `200` for `GET /Home/Dashboard`. The 302 response issued `ApexPost.Auth` with `Path=/`, `Secure`, `HttpOnly`, and `SameSite=Lax`, as observed in the raw response. The original capture contains part of the authentication cookie value, so this report records only its attributes.
+
+## Targeted automated security regression
+
+The [Windows test run](docs/week6/screenshots/windows-security-regression-14-passed.png) filtered `ApexPost.Api.Tests` to `SecurityTests` and `AdminSessionTests`: **14 passed, 0 failed, 0 skipped**. The visible passing cases cover partner-key enforcement, role and courier ownership checks, omission of credentials and personal data from logs, and a controlled unexpected failure that omits exception details from the response. The HTTP 403 and HTTP 500 entries are expected test scenarios. This is automated regression evidence, separate from manual Burp observations.
