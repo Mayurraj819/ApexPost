@@ -14,4 +14,8 @@ Live Azure Monitor trace, metric and exception screenshots are pending a configu
 
 ## Local structured request evidence
 
-The [Serilog JSON screenshot](docs/week6/screenshots/serilog-shipment-request.png) records a shipment-list `GET` in Development with HTTP `200`, elapsed time of approximately `4253.09 ms`, and separate `TraceId`, `SpanId`, and `CorrelationId` fields. The trace and correlation IDs match in this event. The log also shows the route template and the demo actor identifier. This is one API request sample, not a latency benchmark or a cross-component trace. The corresponding Admin-to-API trace and exported custom metric remain pending.
+The [Serilog JSON screenshot](docs/week6/screenshots/serilog-shipment-request.png) records a shipment-list `GET` in Development with HTTP `200`, elapsed time of approximately `4253.09 ms`, and separate `TraceId`, `SpanId`, and `CorrelationId` fields. The trace and correlation IDs match in this event. The log also shows the route template and the demo actor identifier. This is one API request sample, not a latency benchmark or a cross-component trace. The cross-component trace below uses a separate Admin session request. The exported custom metric remains pending.
+
+## Admin-to-API session trace
+
+The [Admin debugger Watch](docs/week6/screenshots/admin-session-trace-watch.png) shows `Activity.Current.TraceId` immediately before `HttpClient.SendAsync`. The [API Serilog entry](docs/week6/screenshots/admin-session-trace-api-log.webp) shows the identical trace ID `1292dab73fc4884c26e50fe33bde6869` for `GET /api/admin/session`, with HTTP 200 and elapsed time of about 73.06 ms. The API event also reports its own span ID and a matching correlation ID. This pair demonstrates propagation across the Admin and API processes. It does not display the wire-level header, a SQL span, or the Azure Monitor trace view.
