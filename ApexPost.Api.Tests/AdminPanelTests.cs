@@ -10,6 +10,8 @@ namespace ApexPost.Api.Tests;
 
 public sealed class AdminPanelTests
 {
+    private static readonly int[] RedirectStatusCodes = [302, 303];
+
     [Fact]
     public async Task Protected_pages_and_shipment_actions_use_the_verified_admin_session()
     {
@@ -22,7 +24,7 @@ public sealed class AdminPanelTests
 
         var loginPage = await client.GetStringAsync("/login");
         using var login = await PostAsync(client, "/login", loginPage, "admin-login", ("Input.Token", "fictional-token"));
-        Assert.Contains((int)login.StatusCode, new[] { 302, 303 });
+        Assert.Contains((int)login.StatusCode, RedirectStatusCodes);
         var cookie = Assert.Single(login.Headers.GetValues("Set-Cookie"), value => value.StartsWith("__Host-ApexPostAdmin="));
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
@@ -42,15 +44,15 @@ public sealed class AdminPanelTests
             ("Input.RecipientPhone", "1234567890"), ("Input.Address", "Fictional Street"), ("Input.City", "Pune")
         };
         using var create = await PostAsync(client, "/shipments/new", creationPage, "save-shipment", fields);
-        Assert.Contains((int)create.StatusCode, new[] { 302, 303 });
+        Assert.Contains((int)create.StatusCode, RedirectStatusCodes);
         using var update = await PostAsync(client, "/shipments/APX-12345678", details, "save-shipment", fields);
-        Assert.Contains((int)update.StatusCode, new[] { 302, 303 });
+        Assert.Contains((int)update.StatusCode, RedirectStatusCodes);
         using var delete = await PostAsync(client, "/shipments/APX-12345678", details, "delete-shipment");
-        Assert.Contains((int)delete.StatusCode, new[] { 302, 303 });
+        Assert.Contains((int)delete.StatusCode, RedirectStatusCodes);
         Assert.Equal(new[] { "POST", "PUT", "DELETE" }, backend.Writes);
 
         using var logout = await PostAsync(client, "/", list, "logout");
-        Assert.Contains((int)logout.StatusCode, new[] { 302, 303 });
+        Assert.Contains((int)logout.StatusCode, RedirectStatusCodes);
         using var afterLogout = await client.GetAsync("/");
         Assert.Equal(HttpStatusCode.Redirect, afterLogout.StatusCode);
     }
@@ -64,7 +66,7 @@ public sealed class AdminPanelTests
         using var login = await PostAsync(client, "/login", await client.GetStringAsync("/login"), "admin-login", ("Input.Token", "fictional-token"));
         backend.Deny = true;
         using var expired = await client.GetAsync("/");
-        Assert.Contains((int)expired.StatusCode, new[] { 302, 303 });
+        Assert.Contains((int)expired.StatusCode, RedirectStatusCodes);
         Assert.Contains("expired=true", expired.Headers.Location!.OriginalString);
         backend.Deny = false;
         using var afterExpiry = await client.GetAsync("/");

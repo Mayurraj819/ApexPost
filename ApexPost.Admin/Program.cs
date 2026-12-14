@@ -46,4 +46,7 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 app.Run();
 
-public partial class AdminProgram;
+namespace ApexPost.Admin
+{
+    public partial class AdminProgram;
+}

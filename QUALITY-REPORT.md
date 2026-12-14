@@ -94,3 +94,15 @@ The observed coverage difference between the two Week 6 analyses is 0.2 percenta
 After removing the incomplete local Application Insights setting, the targeted Admin session rerun returned 6 passed. The subsequent Windows solution run recorded in the [test summary screenshot](docs/week6/screenshots/windows-full-suite-205-passed.png) reports **205 succeeded, 0 failed, 0 skipped**. The test duration was 67.0 seconds and the overall build succeeded in 71.0 seconds.
 
 Command used: `dotnet test ApexPost.slnx --logger "trx" --results-directory TestResults-Week6-Rerun`. This is a separate Windows run from the earlier cloud test run that could not initialize SQL-backed tests. The TRX files remain local. The result does not verify live Azure export.
+
+## Three maintainability findings addressed
+
+The [before screenshot](docs/week6/screenshots/sonarqube-maintainability-findings-before.webp) records the three SonarQube findings below. Source changes are implemented. A post-fix SonarQube scan is required to verify closure and capture the updated gate.
+
+| Finding | Severity shown | Change |
+|---|---|---|
+| Boolean `&` in `TransactionsController.Actor` | Blocker | Evaluate both claim parsers in separate statements and combine their results with `&&`. Both `out` parameters are still assigned. |
+| Global `AdminProgram` declaration | Info | Declare the Blazor test entry-point marker in `ApexPost.Admin`. |
+| Repeated redirect status array in `AdminPanelTests` | Info | Use a shared static readonly array for the 302/303 assertions. |
+
+The prior 205-pass Windows run predates these changes. Record the subsequent build, test, and analysis outcomes separately.
