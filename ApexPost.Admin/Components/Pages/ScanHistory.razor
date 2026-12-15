@@ -1,0 +1,20 @@
+@if (Entries.Length == 0)
+{
+    <p>No scans yet.</p>
+}
+else
+{
+    <button type="button" @onclick="ReverseOrder">@(newestFirst ? "Show oldest first" : "Show newest first")</button>
+    <ul>
+        @foreach (var scan in newestFirst ? Entries.Reverse() : Entries)
+        {
+            <li>@scan.ScannedAtUtc.UtcDateTime.ToString("u") · @scan.ScanType · @scan.Location · @scan.CourierId · @scan.Notes</li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public Scan[] Entries { get; set; } = [];
+    private bool newestFirst;
+    private void ReverseOrder() => newestFirst = !newestFirst;
+}

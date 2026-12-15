@@ -24,4 +24,7 @@
     <ProjectReference Include="../ApexPost.Courier.Offline/ApexPost.Courier.Offline.csproj" />
     <ProjectReference Include="../ApexPost.Courier.Integration/ApexPost.Courier.Integration.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" PrivateAssets="all" />
+  </ItemGroup>
 </Project>

@@ -14,7 +14,9 @@ public sealed class TransactionsController(ITransactionProcessingService process
 {
     private bool Actor(out Guid branch, out Guid staff)
     {
-        return Guid.TryParse(User.FindFirstValue(WebClaimTypes.BranchId), out branch) & Guid.TryParse(User.FindFirstValue(WebClaimTypes.StaffId), out staff);
+        var hasBranch = Guid.TryParse(User.FindFirstValue(WebClaimTypes.BranchId), out branch);
+        var hasStaff = Guid.TryParse(User.FindFirstValue(WebClaimTypes.StaffId), out staff);
+        return hasBranch && hasStaff;
     }
 
     private async Task<TransactionRow?> Owned(Guid id, Guid branch, CancellationToken ct)

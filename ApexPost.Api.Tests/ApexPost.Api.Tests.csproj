@@ -6,4 +6,8 @@
     <!-- Reuse automatic disposable SQL setup as source; no reference to another test assembly. -->
     <Compile Include="../ApexPost.IntegrationTests/Infrastructure/SqlTestDatabase.cs" Link="Infrastructure/Shared/SqlTestDatabase.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" PrivateAssets="all" />
+    <ProjectReference Include="../ApexPost.Admin/ApexPost.Admin.csproj" />
+  </ItemGroup>
 </Project>

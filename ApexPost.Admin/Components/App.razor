@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <link rel="stylesheet" href="admin.css" />
+    <title>ApexPost Admin</title>
+</head>
+<body>
+    <header><a href="/">ApexPost Admin</a></header>
+    <main>
+        <Router AppAssembly="typeof(App).Assembly">
+            <Found Context="route">
+                <AuthorizeRouteView RouteData="route" />
+            </Found>
+        </Router>
+    </main>
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

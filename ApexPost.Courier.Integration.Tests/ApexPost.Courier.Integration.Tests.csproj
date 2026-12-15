@@ -12,4 +12,7 @@
     <Using Include="Xunit" />
     <ProjectReference Include="../ApexPost.Courier.Integration/ApexPost.Courier.Integration.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" PrivateAssets="all" />
+  </ItemGroup>
 </Project>

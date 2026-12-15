@@ -24,11 +24,14 @@ public sealed class ShipmentApiService(ApexPostDbContext db, IUnitOfWork unitOfW
             throw new ArgumentException("Invalid pagination.");
         var query = db.Set<TrackedShipment>().AsNoTracking().Where(s => (status == null || s.Status == status) && (city == null || s.City == city));
         var total = await query.CountAsync(ct);
-        // A fixed pair of data queries, never a per-shipment latest-scan query.
+        // Fetch the page and its latest scans with two queries after the count.
         var rows = await query.OrderBy(s => s.TrackingNumber).Skip((page - 1) * pageSize).Take(pageSize).ToArrayAsync(ct);
         var ids = rows.Select(s => s.Id).ToArray();
         var latest = await db.Set<CourierScanRecord>().AsNoTracking().Where(s => ids.Contains(s.ShipmentId)).GroupBy(s => s.ShipmentId).Select(g => g.OrderByDescending(s => s.ScannedAtUtc).ThenByDescending(s => s.Id).First()).ToArrayAsync(ct);
-        return new(rows.Select(s => View(s, latest.FirstOrDefault(l => l.ShipmentId == s.Id)is { } scan ? Scan(scan, s.TrackingNumber) : null)).ToArray(), page, pageSize, total);
+        var latestByShipment = latest.ToDictionary(scan => scan.ShipmentId);
+        var shipments = rows.Select(shipment => View(shipment,
+            latestByShipment.TryGetValue(shipment.Id, out var scan) ? Scan(scan, shipment.TrackingNumber) : null));
+        return new(shipments.ToArray(), page, pageSize, total);
     }
 
     public async Task<ShipmentView> GetAsync(string tracking, CancellationToken ct)
@@ -97,21 +100,16 @@ public sealed class ShipmentApiService(ApexPostDbContext db, IUnitOfWork unitOfW
             var rejected = new List<ScanRejection>();
             foreach (var input in scans)
             {
-                if (input.TrackingNumber != tracking)
+                var reason = GetRejectionReason(input, tracking);
+                if (reason is not null)
                 {
-                    rejected.Add(new(input.Id, "Tracking number does not match the route."));
-                    continue;
-                }
-
-                if (input.ScannedAtUtc > DateTimeOffset.UtcNow)
-                {
-                    rejected.Add(new(input.Id, "Scan time cannot be in the future."));
+                    rejected.Add(new(input.Id, reason));
                     continue;
                 }
 
                 if (known.TryGetValue(input.Id, out var old))
                 {
-                    if (old.ShipmentId == shipment.Id && old.ScanType == input.ScanType && old.CourierId == input.CourierId && old.Location == input.Location && old.ScannedAtUtc == input.ScannedAtUtc && old.Notes == input.Notes)
+                    if (Matches(old, input, shipment.Id))
                         duplicates.Add(input.Id);
                     else
                         rejected.Add(new(input.Id, "Scan ID already exists with different content or shipment."));
@@ -140,4 +138,23 @@ public sealed class ShipmentApiService(ApexPostDbContext db, IUnitOfWork unitOfW
         db.ChangeTracker.AcceptAllChanges();
         return response ?? throw new InvalidOperationException("Upload completed without a result.");
     }
+
+    private static string? GetRejectionReason(ScanInput input, string tracking)
+    {
+        if (input.TrackingNumber != tracking)
+            return "Tracking number does not match the route.";
+
+        if (input.ScannedAtUtc > DateTimeOffset.UtcNow)
+            return "Scan time cannot be in the future.";
+
+        return null;
+    }
+
+    private static bool Matches(CourierScanRecord record, ScanInput input, Guid shipmentId) =>
+        record.ShipmentId == shipmentId &&
+        record.ScanType == input.ScanType &&
+        record.CourierId == input.CourierId &&
+        record.Location == input.Location &&
+        record.ScannedAtUtc == input.ScannedAtUtc &&
+        record.Notes == input.Notes;
 }

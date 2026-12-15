@@ -23,7 +23,7 @@ public sealed class ExceptionHandlingMiddleware
         catch (Exception exception)when (!context.Response.HasStarted)
         {
             var correlationId = context.Items[CorrelationIdMiddleware.HeaderName]?.ToString();
-            _logger.LogError(exception, "Unhandled request exception. CorrelationId={CorrelationId} ExceptionType={ExceptionType}", correlationId, exception.GetType().Name);
+            _logger.LogError("Unhandled request exception. CorrelationId={CorrelationId} ExceptionType={ExceptionType}", correlationId, exception.GetType().Name);
             context.Response.Clear();
             var status = exception switch
             {
