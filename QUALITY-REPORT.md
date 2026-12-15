@@ -41,7 +41,7 @@ The first SonarQube scan used baseline commit `fb201ee` in the `apexpost-week6` 
 | Coverage displayed | 0.0% (no coverage report imported) |
 | Lines of code | About 6.7k |
 
-The [baseline Overall Code summary](docs/week6/screenshots/sonarqube-before-summary.webp) shows 2 open Security issues (B), 37 open Reliability issues (D), and 33 open Maintainability issues (A). It also shows 0 accepted issues and 0 security hotspots. Technical debt, method-level complexity and baseline coverage import still need evidence.
+The [baseline Overall Code summary](docs/week6/screenshots/sonarqube-before-summary.webp) shows 2 open Security issues (B), 37 open Reliability issues (D), and 33 open Maintainability issues (A). It also shows 0 accepted issues and 0 security hotspots. Baseline technical debt and method-level complexity still need evidence. Coverage import was verified in the separate baseline scan below.
 
 ## Week 6 feature comparison
 
@@ -58,7 +58,7 @@ The [baseline Overall Code summary](docs/week6/screenshots/sonarqube-before-summ
 | Coverage | No report imported | 74.2% |
 | Lines of code | About 6.7k | About 7.2k |
 
-The data shows two additional Reliability issues and nine additional Maintainability issues alongside an increase in analyzed lines. The screenshot does not identify which findings are on New Code. Baseline coverage was not imported, so no coverage delta can be calculated. The Overall Code Week 6 hotspot count, technical debt and method-level complexity measurements remain to be captured.
+The data shows two additional Reliability issues and nine additional Maintainability issues alongside an increase in analyzed lines. The screenshot does not identify which findings are on New Code. This initial baseline scan imported no coverage. The subsequent coverage-enabled baseline is documented below. The Overall Code Week 6 hotspot count, technical debt and method-level complexity measurements remain to be captured.
 
 ## Week 6 New Code summary
 
@@ -87,7 +87,7 @@ The [post-fix Issues screenshot](docs/week6/screenshots/sonarqube-after-s6444.we
 | Coverage | No report imported | 74.2% | 74.4% |
 | Duplication | 1.6% | 1.7% | 1.7% |
 
-The observed coverage difference between the two Week 6 analyses is 0.2 percentage points. The screenshot alone does not establish the cause. The baseline had no coverage report, so a baseline-to-feature coverage change remains unmeasured.
+The observed coverage difference between the two Week 6 analyses is 0.2 percentage points. The screenshot alone does not establish the cause. The initial baseline had no coverage report. See the subsequent coverage-enabled comparison below.
 
 ## Windows full-suite verification
 
@@ -127,3 +127,17 @@ The latest recorded gate result is Passed. The 74.2% coverage figure is Overall 
 ## Week 6 technical debt measures
 
 The [Maintainability Measures capture](docs/week6/screenshots/sonarqube-maintainability-debt.webp) reports **0 New Code debt**, **0.0% New Code debt ratio**, and an **A New Code maintainability rating**. The [Overall Code debt-ratio capture](docs/week6/screenshots/sonarqube-overall-debt-ratio.webp) reports **32 issues**, **0 debt**, **0.0% debt ratio**, and an **A maintainability rating**. Baseline debt and debt ratio were not captured. Open issues remain even though the reported remediation effort is zero in this snapshot.
+
+## Coverage-enabled baseline comparison
+
+The [separate baseline dashboard](docs/week6/screenshots/sonarqube-baseline-with-coverage.webp) records version `fb201ee` in `apexpost-week6-baseline`. To collect coverage, Coverlet 6.0.4 was added locally to the six original test projects in the detached baseline worktree, matching the Week 6 collector version. The original baseline overview remains the record of the scan without imported coverage.
+
+| Overall metric | Coverage-enabled baseline | Latest Week 6 scan |
+|---|---:|---:|
+| Quality gate | Passed | Passed |
+| Issues | 72 | 70 |
+| Security issues | 2 | 0 |
+| Coverage | 74.6% | 74.2% |
+| Duplication | 1.6% | 1.7% |
+
+The latest overall coverage is 0.4 percentage points lower than the measured baseline. The two revisions have different code and test sets, and the dashboard percentages are rounded. This comparison shows the reported coverage at each revision and does not attribute the change to a specific file or test. The baseline screenshot does not show an exact test count or technical debt figures.
