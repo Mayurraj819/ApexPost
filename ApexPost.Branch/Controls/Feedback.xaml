@@ -1,0 +1,7 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.Feedback">
+    <VerticalStackLayout Spacing="5">
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#189E8B"/>
+        <Label Text="{Binding Message}" Style="{StaticResource ErrorText}"/>
+        <Button Text="Retry" Command="{Binding Retry}" IsVisible="{Binding CanRetry}"/>
+    </VerticalStackLayout>
+</ContentView>

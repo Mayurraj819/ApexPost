@@ -1,0 +1,17 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.History">
+    <CollectionView ItemsSource="{Binding Scans}" EmptyView="No scans recorded.">
+        <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <Border Margin="0,4">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="{Binding ScanType}" FontAttributes="Bold"/>
+                        <Label Text="{Binding Location}"/>
+                        <Label Text="{Binding ScannedAtUtc, StringFormat='{0:dd MMM yyyy HH:mm zzz}'}"/>
+                        <Label Text="{Binding CourierId}" TextColor="{DynamicResource Muted}"/>
+                        <Label Text="{Binding Notes}"/>
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentView>

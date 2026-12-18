@@ -1,0 +1,18 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.LoginPage" Title="Login" x:Name="Root">
+    
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="440" VerticalOptions="Center" Spacing="12" Padding="10,28">
+            <Image Source="parcel.png" HeightRequest="68" HorizontalOptions="Start"/>
+            <Label Text="ApexPost Branch" Style="{StaticResource Heading}"/>
+            <Label Text="Local development • Sign in with the API bootstrap key" TextColor="{DynamicResource Muted}"/>
+            <Label Text="{local:Required Text='User ID'}"/>
+            <Entry Text="{Binding User, Mode=TwoWay}" Placeholder="ADMIN-DEMO" Keyboard="Text" ReturnType="Next" IsTextPredictionEnabled="False"/>
+            <Label Text="{local:Required Text='Development key'}"/>
+            <Entry Text="{Binding Password, Mode=TwoWay}" IsPassword="True" Keyboard="Text" ReturnType="Go" ReturnCommand="{Binding Submit}"/>
+            <Label Text="Development role"/>
+            <Picker ItemsSource="{Binding Roles}" SelectedItem="{Binding Role, Mode=TwoWay}"/>
+            <local:Feedback/>
+            <Button Text="Sign in" Command="{Binding Submit}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

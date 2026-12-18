@@ -1,0 +1,20 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.SettingsPage" Title="Settings" x:Name="Root">
+    
+    <Grid RowDefinitions="*,Auto" MaximumWidthRequest="720">
+        <ScrollView>
+            <VerticalStackLayout Spacing="18">
+                <Label Text="Preferences" Style="{StaticResource Heading}"/>
+                <Border>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Dark theme" VerticalOptions="Center"/>
+                        <Switch Grid.Column="1" IsToggled="{Binding Dark, Mode=TwoWay}"/>
+                    </Grid>
+                </Border>
+                <Label Text="API address" FontAttributes="Bold"/>
+                <Label Text="{x:Static local:Endpoint.Address}" LineBreakMode="CharacterWrap"/>
+                <Button Text="Sign out" Command="{Binding SignOut}"/>
+            </VerticalStackLayout>
+        </ScrollView>
+        <local:BottomBar Grid.Row="1" ActiveRoute="settings"/>
+    </Grid>
+</ContentPage>

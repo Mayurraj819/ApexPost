@@ -1,0 +1,24 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.Overview">
+    <ScrollView>
+        <Border VerticalOptions="Start">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="16">
+                <Label Grid.Row="0" Text="Tracking" TextColor="{DynamicResource Muted}"/>
+                <Label Grid.Row="0" Grid.Column="1" Text="{Binding Row.TrackingNumber}" LineBreakMode="CharacterWrap"/>
+                <Label Grid.Row="1" Text="Status" TextColor="{DynamicResource Muted}"/>
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Row.Status}" LineBreakMode="CharacterWrap"/>
+                <Label Grid.Row="2" Text="Recipient" TextColor="{DynamicResource Muted}"/>
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Row.Recipient.Name}" LineBreakMode="CharacterWrap"/>
+                <Label Grid.Row="3" Text="Phone" TextColor="{DynamicResource Muted}"/>
+                <Label Grid.Row="3" Grid.Column="1" Text="{Binding Row.Recipient.Phone}" LineBreakMode="CharacterWrap"/>
+                <Label Grid.Row="4" Text="Address" TextColor="{DynamicResource Muted}"/>
+                <Label Grid.Row="4" Grid.Column="1" Text="{Binding Row.Recipient.Address}" LineBreakMode="CharacterWrap"/>
+                <Label Grid.Row="5" Text="City" TextColor="{DynamicResource Muted}"/>
+                <Label Grid.Row="5" Grid.Column="1" Text="{Binding Row.Recipient.City}" LineBreakMode="CharacterWrap"/>
+                <Label Grid.Row="6" Text="Weight (kg)" TextColor="{DynamicResource Muted}"/>
+                <Label Grid.Row="6" Grid.Column="1" Text="{Binding Row.WeightKg}" LineBreakMode="CharacterWrap"/>
+                <Label Grid.Row="7" Text="Last location" TextColor="{DynamicResource Muted}"/>
+                <Label Grid.Row="7" Grid.Column="1" Text="{Binding Row.LatestScan.Location}" LineBreakMode="CharacterWrap"/>
+            </Grid>
+        </Border>
+    </ScrollView>
+</ContentView>
