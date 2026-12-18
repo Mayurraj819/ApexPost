@@ -1,7 +1,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.FormPage" Title="{Binding Heading}" x:Name="Root">
     
     <Grid RowDefinitions="*,Auto,Auto" RowSpacing="8" MaximumWidthRequest="700">
-        <ScrollView>
+        <ScrollView IsEnabled="{Binding Ready}">
             <VerticalStackLayout Spacing="8" Padding="2,8">
                 <Label Text="{Binding Heading}" Style="{StaticResource Heading}"/>
                 <Label Text="* Required fields" TextColor="{DynamicResource Muted}"/>

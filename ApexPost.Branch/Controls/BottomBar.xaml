@@ -1,10 +1,16 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.BottomBar" x:Name="Bar" Margin="4,10,4,6" MaximumWidthRequest="600">
+    <ContentView.Resources>
+        <Style TargetType="Button" x:Key="IdleRoute" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="BackgroundColor" Value="Transparent"/>
+            <Setter Property="TextColor" Value="{DynamicResource Ink}"/>
+        </Style>
+    </ContentView.Resources>
     <Border Padding="5" StrokeShape="RoundRectangle 24">
         <Border.Shadow><Shadow Brush="Black" Opacity="0.16" Radius="9" Offset="0,3"/></Border.Shadow>
         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="3">
             <Button Grid.Column="0" Text="Home" Padding="2" FontSize="13"
                     Command="{Binding Navigate, Source={x:Reference Bar}}" CommandParameter="dashboard"
-                    BackgroundColor="Transparent" TextColor="{DynamicResource Ink}">
+                    Style="{StaticResource IdleRoute}">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding ActiveRoute, Source={x:Reference Bar}}" Value="dashboard">
                         <Setter Property="BackgroundColor" Value="{StaticResource Pine}"/>
@@ -14,7 +20,7 @@
             </Button>
             <Button Grid.Column="1" Text="Shipments" Padding="2" FontSize="13"
                     Command="{Binding Navigate, Source={x:Reference Bar}}" CommandParameter="shipments"
-                    BackgroundColor="Transparent" TextColor="{DynamicResource Ink}">
+                    Style="{StaticResource IdleRoute}">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding ActiveRoute, Source={x:Reference Bar}}" Value="shipments">
                         <Setter Property="BackgroundColor" Value="{StaticResource Pine}"/>
@@ -24,7 +30,7 @@
             </Button>
             <Button Grid.Column="2" Text="Settings" Padding="2" FontSize="13"
                     Command="{Binding Navigate, Source={x:Reference Bar}}" CommandParameter="settings"
-                    BackgroundColor="Transparent" TextColor="{DynamicResource Ink}">
+                    Style="{StaticResource IdleRoute}">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding ActiveRoute, Source={x:Reference Bar}}" Value="settings">
                         <Setter Property="BackgroundColor" Value="{StaticResource Pine}"/>

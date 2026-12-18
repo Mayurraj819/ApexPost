@@ -2,7 +2,7 @@ using System.Globalization;
 using Microsoft.Maui.Controls.Xaml;
 namespace ApexPost.Branch;
 
-[ContentProperty(nameof(Text))]
+[Microsoft.Maui.Controls.ContentProperty(nameof(Text))]
 public sealed class RequiredExtension : IMarkupExtension<string>
 {
     public string Text { get; set; } = "";

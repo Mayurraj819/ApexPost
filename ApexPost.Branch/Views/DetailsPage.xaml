@@ -7,7 +7,11 @@
         </Grid>
         <local:Feedback Grid.Row="1"/>
         <ContentView Grid.Row="2">
-            <ContentView.Content><local:Overview/></ContentView.Content>
+            <ContentView.Style>
+                <Style TargetType="ContentView">
+                    <Setter Property="Content"><Setter.Value><local:Overview/></Setter.Value></Setter>
+                </Style>
+            </ContentView.Style>
             <ContentView.Triggers>
                 <DataTrigger TargetType="ContentView" Binding="{Binding History}" Value="True">
                     <Setter Property="Content"><Setter.Value><local:History/></Setter.Value></Setter>

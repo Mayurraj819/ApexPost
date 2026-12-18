@@ -1,4 +1,5 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.ShipmentsPage" Title="Shipments" x:Name="Root">
+    <ContentPage.Resources><local:BadgeColor x:Key="Badge"/></ContentPage.Resources>
     <ContentPage.Behaviors><local:LoadOnShow/></ContentPage.Behaviors>
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="5" MaximumWidthRequest="960">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
@@ -33,7 +34,6 @@
                                 <Label Grid.Row="1" Text="{Binding Recipient.Name}" LineBreakMode="TailTruncation"/>
                                 <Label Grid.Row="2" Text="{Binding Recipient.City}" TextColor="{DynamicResource Muted}"/>
                                 <Border Grid.Column="1" Padding="8,4" HorizontalOptions="End">
-                                    <Border.Resources><local:BadgeColor x:Key="Badge"/></Border.Resources>
                                     <Border.BackgroundColor><Binding Path="Status" Converter="{StaticResource Badge}"/></Border.BackgroundColor>
                                     <Label Text="{Binding Status}" TextColor="White" FontSize="12"/>
                                 </Border>

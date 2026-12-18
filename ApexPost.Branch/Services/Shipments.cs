@@ -6,6 +6,8 @@ public static class Endpoint
 {
 #if ANDROID && DEBUG
     public const string Address = "http://10.0.2.2:5278/";
+#elif ANDROID
+    public const string Address = "https://10.0.2.2:7268/";
 #else
     public const string Address = "https://localhost:7268/";
 #endif

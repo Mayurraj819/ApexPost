@@ -52,7 +52,8 @@ public abstract class Screen(IShipmentDataService service) : ObservableObject
     private bool busy;
     private Action? retry;
     public string Message { get => message; protected set => SetProperty(ref message, value); }
-    public bool IsBusy { get => busy; private set { SetProperty(ref busy, value); Recheck(); } }
+    public bool IsBusy { get => busy; private set { SetProperty(ref busy, value); Notify(nameof(Ready)); Recheck(); } }
+    public bool Ready => !IsBusy;
     public bool CanRetry => retry != null;
     public RelayCommand Retry => new(_ => retry?.Invoke());
     public AsyncRelayCommand? Load { get; protected set; }
