@@ -30,7 +30,7 @@ public sealed class ApiShipmentDataService : IShipmentDataService
         BaseAddress = new Uri(Endpoint.Address), Timeout = TimeSpan.FromSeconds(15)
     };
     private readonly ApexPostClient client;
-    public ApiShipmentDataService() => client = new(http);
+    public ApiShipmentDataService() => client = new(http) { ReadResponseAsString = true };
 
     public async Task SignIn(string user, string password, string role)
     {
