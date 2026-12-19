@@ -11,6 +11,23 @@ public partial class BottomBar : ContentView
     }
 
     public AsyncRelayCommand Navigate { get; }
+    private Screen? screen;
+
+    protected override void OnBindingContextChanged()
+    {
+        if (screen != null) screen.PropertyChanged -= ScreenChanged;
+        base.OnBindingContextChanged();
+        screen = BindingContext as Screen;
+        if (screen != null) screen.PropertyChanged += ScreenChanged;
+        Navigate?.RaiseCanExecuteChanged();
+    }
+
+    private void ScreenChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(Screen.IsBusy))
+            Navigate.RaiseCanExecuteChanged();
+    }
+
     public BottomBar()
     {
         Navigate = new(async p =>
