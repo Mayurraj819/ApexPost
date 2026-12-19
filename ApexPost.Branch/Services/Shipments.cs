@@ -5,7 +5,10 @@ namespace ApexPost.Branch;
 public static class Endpoint
 {
 #if ANDROID && DEBUG
-    public const string Address = "http://10.0.2.2:5278/";
+    public static string Address =>
+        Microsoft.Maui.Devices.DeviceInfo.Current.DeviceType == Microsoft.Maui.Devices.DeviceType.Virtual
+            ? "http://10.0.2.2:5278/"
+            : "http://127.0.0.1:5278/";
 #elif ANDROID
     public const string Address = "https://10.0.2.2:7268/";
 #else

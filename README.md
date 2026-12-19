@@ -15,7 +15,8 @@ Set-Clipboard -Value ''
 ```
 
 5. For Android stop the Windows API process first. Run `dotnet run --project ApexPost.Api --launch-profile http` in Development with only HTTP port 5278 listening. Select Debug and an Android emulator (API 24+) in Visual Studio and press F5. The emulator reaches host loopback at http://10.0.2.2:5278/. Use only a disposable local lab key and fictional data on this development connection. Do not expose this server to the LAN. A redirect to HTTPS means the HTTPS profile or a redirect port is still active. The token endpoint is loopback-only. A 403 at sign-in requires checking the host connection and profile. Do not disable server checks.
-6. Addresses are in [Shipments.cs](ApexPost.Branch/Services/Shipments.cs). For Week 7 sample mode change only `new ApiShipmentDataService()` to `new InMemoryShipmentDataService()` in App.xaml.cs and use dummy entries. Restore live mode before evidence capture.
+6. For a physical Android phone use the same HTTP profile on your development computer. Enable USB debugging and approve that computer on the unlocked phone. In an Android SDK command prompt run `adb devices`, then `adb reverse tcp:5278 tcp:5278` with just the phone connected. Debug uses http://127.0.0.1:5278/ on physical Android and the emulator address on virtual Android. Verify /swagger on the phone, select the phone in Visual Studio, and run Debug. Repeat forwarding after reconnecting. Remove it with `adb reverse --remove tcp:5278` when finished.
+7. Addresses are in [Shipments.cs](ApexPost.Branch/Services/Shipments.cs). For Week 7 sample mode change only `new ApiShipmentDataService()` to `new InMemoryShipmentDataService()` in App.xaml.cs and use dummy entries. Restore live mode before evidence capture.
 
 [Design and API limitations](MAUI-DESIGN.md) · [Live evidence checklist](docs/week7-8/README.md)
 
