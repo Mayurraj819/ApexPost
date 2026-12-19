@@ -88,10 +88,12 @@ public sealed class DetailsModel : Screen
     private bool history;
     public bool History { get => history; private set => SetProperty(ref history, value); }
     public RelayCommand Switch => new(p => History = p as string == "history");
+    public AsyncRelayCommand BackToShipments { get; }
     public AsyncRelayCommand Edit { get; }
     public DetailsModel(IShipmentDataService service, ShipmentV2 row) : base(service)
     {
         Row = row;
+        BackToShipments = CommandFor(async _ => { await Shell.Current.Navigation.PopAsync(); });
         Load = CommandFor(async _ =>
         {
             Row = await Data.Get(row.TrackingNumber);
