@@ -1,6 +1,6 @@
 # Weeks 7–8 · Branch app evidence
 
-The repository contains 28 Windows and two physical Android captures. The trainer accepted one Android screenshot with the remaining evidence on Windows. The phone used the live development API over USB with ADB reverse. The Windows VM and personal laptop used separate local databases.
+The repository contains 32 Windows and two physical Android captures. The trainer accepted one Android screenshot with the remaining evidence on Windows. The phone used the live development API over USB with ADB reverse. The Windows VM and personal laptop used separate local databases.
 
 ## Screens by theme
 
@@ -11,7 +11,7 @@ The repository contains 28 Windows and two physical Android captures. The traine
 | Shipments | [Light](win-list-light.png) | [Dark](win-list-dark.png) |
 | Overview | [Light](win-overview-light.png) | [Dark](win-overview-dark.png) |
 | Scan history | [Light](win-history-light.png) | [Dark](win-history-dark.png) |
-| New shipment | [Form with weight error](win-400.png) · [Duplicate](win-409.png) | [Dark](win-new-dark.png) |
+| New shipment | [New shipment form](win-new-form-light.png) | [Dark](win-new-dark.png) |
 | Edit shipment | [Light](win-edit-light.png) | [Dark](win-edit-dark.png) |
 | Settings | [Light](win-settings-light.png) | [Dark](win-settings-dark.png) |
 
@@ -22,6 +22,8 @@ The repository contains 28 Windows and two physical Android captures. The traine
 | Check | Evidence |
 | --- | --- |
 | Signed-in user and four routes | [Shell flyout](win-flyout.png) |
+| Paging across 14 results | [Page 1](win-shipment-page1.png) shows Next enabled. [Page 2](win-shipment-page2.png) shows the final four shipments with Previous enabled. |
+| Courier status changes | [LabCity results](win-status-badges.png) show APX-78000001 as PickedUp and APX-78000002 as InTransit alongside Created shipments. Compare their initial states on page 1 above. |
 | Empty filtered list | [Empty view](win-empty.png) |
 | Create APX-12345678 | [List after creation](win-new-light.png) shows Mayur Demo and three results |
 | Edit the test shipment | [Form](win-editscreen-light.png) · [Status and delete actions](win-edit-actions-light.png) · [Refreshed list](win-edit-success.png) shows Mayur Demo Updated |
@@ -45,4 +47,4 @@ The repository contains 28 Windows and two physical Android captures. The traine
 | API | 25 | [Services](../../ApexPost.Branch/Services) and [typed sign-in](../../ApexPost.Client/ApexPostClient.Session.cs) |
 | Documentation | 10 | [Setup and AI disclosure](../../README.md) and [design](../../MAUI-DESIGN.md) |
 
-The marks above are rubric weights. The screenshots show page one only and Created badges. To check paging, use more than ten shipments and navigate Next then Previous. To check different badge colours, change a disposable shipment to an allowed next status as Courier and refresh. Keep a separate Created record for the Admin delete test.
+The marks above are rubric weights. To reproduce the paging check, run [Add-PagingSamples.ps1](../../scripts/week7-8/Add-PagingSamples.ps1) against the local HTTPS development API. It adds up to 12 fictional LabCity shipments. The unfiltered captures include two existing records. The paging and badge captures predate the final spacing adjustment beneath the list.
