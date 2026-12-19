@@ -1,0 +1,54 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.ShipmentsPage" Title="Shipments" x:Name="Root">
+    <ContentPage.Resources><local:BadgeColor x:Key="Badge"/></ContentPage.Resources>
+    <ContentPage.Behaviors><local:LoadOnShow/></ContentPage.Behaviors>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="5" MaximumWidthRequest="960">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <Entry Text="{Binding City, Mode=TwoWay}" Placeholder="Exact city, e.g. Pune" ReturnType="Search" ReturnCommand="{Binding Search}"/>
+            <Button Grid.Column="1" Text="Search" Command="{Binding Search}"/>
+        </Grid>
+        <FlexLayout Grid.Row="1" Wrap="Wrap" AlignItems="Start" AlignContent="Start">
+            <Button Text="All" Command="{Binding Search}" CommandParameter="All" Margin="2" Padding="8,4" FontSize="12" MinimumHeightRequest="34" Style="{StaticResource Secondary}"/>
+            <Button Text="Created" Command="{Binding Search}" CommandParameter="Created" Margin="2" Padding="8,4" FontSize="12" MinimumHeightRequest="34" Style="{StaticResource Secondary}"/>
+            <Button Text="Picked Up" Command="{Binding Search}" CommandParameter="PickedUp" Margin="2" Padding="8,4" FontSize="12" MinimumHeightRequest="34" Style="{StaticResource Secondary}"/>
+            <Button Text="In Transit" Command="{Binding Search}" CommandParameter="InTransit" Margin="2" Padding="8,4" FontSize="12" MinimumHeightRequest="34" Style="{StaticResource Secondary}"/>
+            <Button Text="Out For Delivery" Command="{Binding Search}" CommandParameter="OutForDelivery" Margin="2" Padding="8,4" FontSize="12" MinimumHeightRequest="34" Style="{StaticResource Secondary}"/>
+            <Button Text="Delivered" Command="{Binding Search}" CommandParameter="Delivered" Margin="2" Padding="8,4" FontSize="12" MinimumHeightRequest="34" Style="{StaticResource Secondary}"/>
+            <Button Text="Failed" Command="{Binding Search}" CommandParameter="Failed" Margin="2" Padding="8,4" FontSize="12" MinimumHeightRequest="34" Style="{StaticResource Secondary}"/>
+        </FlexLayout>
+        <VerticalStackLayout Grid.Row="2">
+            <local:Feedback/>
+            <Label Text="{Binding Summary}" TextColor="{DynamicResource Muted}"/>
+        </VerticalStackLayout>
+        <AbsoluteLayout Grid.Row="3">
+            <CollectionView Margin="0,0,0,60" ItemsSource="{Binding Items}" SelectionMode="None" AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All">
+                <CollectionView.EmptyView><Label Text="No shipments found. Try another city or status." Margin="10"/></CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="12" Margin="0,4">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BindingContext.Open, Source={x:Reference Root}}" CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                                <Label Text="{Binding TrackingNumber}" FontAttributes="Bold"/>
+                                <Label Grid.Row="1" Text="{Binding Recipient.Name}" LineBreakMode="TailTruncation"/>
+                                <Label Grid.Row="2" Text="{Binding Recipient.City}" TextColor="{DynamicResource Muted}"/>
+                                <Border Grid.Column="1" Padding="8,4" HorizontalOptions="End">
+                                    <Border.BackgroundColor><Binding Path="Status" Converter="{StaticResource Badge}"/></Border.BackgroundColor>
+                                    <Label Text="{Binding Status}" TextColor="White" FontSize="12"/>
+                                </Border>
+                                <Label Grid.Column="1" Grid.Row="2" HorizontalOptions="End" Text="{Binding WeightKg, StringFormat='{0:F2} kg'}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <Button Text="＋ New shipment" Command="{Binding Create}" AbsoluteLayout.LayoutBounds="0.98,1,AutoSize,AutoSize" AbsoluteLayout.LayoutFlags="PositionProportional"/>
+        </AbsoluteLayout>
+        <Grid Grid.Row="4" ColumnDefinitions="*,*,*" ColumnSpacing="4">
+            <Button Text="Previous" Command="{Binding Previous}" FontSize="13"/>
+            <Button Grid.Column="1" Text="Refresh" Command="{Binding Load}" FontSize="13"/>
+            <Button Grid.Column="2" Text="Next" Command="{Binding Next}" FontSize="13"/>
+        </Grid>
+        <local:BottomBar Grid.Row="5" ActiveRoute="shipments"/>
+    </Grid>
+</ContentPage>

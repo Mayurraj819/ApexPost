@@ -1,0 +1,42 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.DashboardPage" Title="Dashboard" x:Name="Root">
+    <ContentPage.Behaviors><local:LoadOnShow/></ContentPage.Behaviors>
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout MaximumWidthRequest="850" Spacing="16">
+                <Label Text="Branch overview" Style="{StaticResource Heading}"/>
+                <Label Text="Current totals across all dates" TextColor="{DynamicResource Muted}"/>
+                <local:Feedback/>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <Border Grid.Row="0" Grid.Column="0">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="All shipments" TextColor="{DynamicResource Muted}"/>
+                            <Label Text="{Binding Total, Mode=OneWay}" Style="{StaticResource Heading}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="0" Grid.Column="1">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="In transit" TextColor="{DynamicResource Muted}"/>
+                            <Label Text="{Binding Transit, Mode=OneWay}" Style="{StaticResource Heading}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="0">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Delivered" TextColor="{DynamicResource Muted}"/>
+                            <Label Text="{Binding Delivered, Mode=OneWay}" Style="{StaticResource Heading}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Failed" TextColor="{DynamicResource Muted}"/>
+                            <Label Text="{Binding Failed, Mode=OneWay}" Style="{StaticResource Heading}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+                <Button Text="New shipment" Command="{Binding Go}" CommandParameter="new"/>
+                <Button Text="Browse shipments" Command="{Binding Go}" CommandParameter="shipments" Style="{StaticResource Secondary}"/>
+                <Button Text="Refresh totals" Command="{Binding Load}" Style="{StaticResource Secondary}"/>
+            </VerticalStackLayout>
+        </ScrollView>
+        <local:BottomBar Grid.Row="1" ActiveRoute="dashboard"/>
+    </Grid>
+</ContentPage>

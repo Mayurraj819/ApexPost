@@ -1,0 +1,21 @@
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.AppShell" FlyoutBehavior="Flyout"
+       FlyoutBackgroundColor="{DynamicResource CanvasColor}" Shell.BackgroundColor="{StaticResource Pine}" Shell.TitleColor="White" Shell.ForegroundColor="White">
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="24,32" BackgroundColor="{StaticResource Pine}" Spacing="8">
+            <Label Text="APEXPOST  /  BRANCH" TextColor="White" FontAttributes="Bold"/>
+            <Label x:Name="Identity" TextColor="White"/>
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+    <FlyoutItem Title="Dashboard" Route="dashboard">
+        <ShellContent x:Name="Slot0" Title="Dashboard" Route="dashboardHome"/>
+    </FlyoutItem>
+    <FlyoutItem Title="Shipments" Route="shipments">
+        <ShellContent x:Name="Slot1" Title="Shipments" Route="shipmentsHome"/>
+    </FlyoutItem>
+    <FlyoutItem Title="New shipment" Route="new">
+        <ShellContent x:Name="Slot2" Title="New shipment" Route="newHome"/>
+    </FlyoutItem>
+    <FlyoutItem Title="Settings" Route="settings">
+        <ShellContent x:Name="Slot3" Title="Settings" Route="settingsHome"/>
+    </FlyoutItem>
+</Shell>
