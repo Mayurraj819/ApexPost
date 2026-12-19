@@ -1,41 +1,48 @@
-# Live evidence checklist
+# Weeks 7–8 · Branch app evidence
 
-All captures are pending. Use ApiShipmentDataService and fictional records. The trainer allowed one Android screenshot. Complete the remaining evidence on Windows. Run the live flows on both platforms. This exception concerns screenshot count only.
+The repository contains 28 Windows and two physical Android captures. The trainer accepted one Android screenshot with the remaining evidence on Windows. The phone used the live development API over USB with ADB reverse. The Windows VM and personal laptop used separate local databases.
 
-## Windows
+## Screens by theme
 
-Save each of these views twice with suffixes -light.png and -dark.png. Switch theme in Settings, then sign out to capture the dark login screen. Keep the same app process open. Never include a key, token, real phone number or private customer data.
+| Windows screen | Light | Dark |
+| --- | --- | --- |
+| Sign in | [Light](win-login-light.png) | [Dark](win-login-dark.png) |
+| Dashboard | [Light](win-dashboard-light.png) | [Dark](win-dashboard-dark.png) |
+| Shipments | [Light](win-list-light.png) | [Dark](win-list-dark.png) |
+| Overview | [Light](win-overview-light.png) | [Dark](win-overview-dark.png) |
+| Scan history | [Light](win-history-light.png) | [Dark](win-history-dark.png) |
+| New shipment | [Form with weight error](win-400.png) · [Duplicate](win-409.png) | [Dark](win-new-dark.png) |
+| Edit shipment | [Light](win-edit-light.png) | [Dark](win-edit-dark.png) |
+| Settings | [Light](win-settings-light.png) | [Dark](win-settings-dark.png) |
 
-| Filename stem | Show |
+**Physical Android** · [Light](android-shipments-light.jpg) · [Dark](android-shipments-dark.jpg). Both show the two-row shipment list, filters, weights, badges and navigation. These captures establish list rendering on the device. They do not independently demonstrate every Android operation.
+
+## Windows walkthrough
+
+| Check | Evidence |
 | --- | --- |
-| win-login | Blank masked sign-in form |
-| win-dashboard | Current totals and actions |
-| win-list | City, status, badges and paging |
-| win-overview | Tracking and recipient fields |
-| win-history | Existing shipment with at least one real scan |
-| win-new | Completed new shipment form |
-| win-edit | Edit form with status picker |
-| win-settings | Theme and API address |
+| Signed-in user and four routes | [Shell flyout](win-flyout.png) |
+| Empty filtered list | [Empty view](win-empty.png) |
+| Create APX-12345678 | [List after creation](win-new-light.png) shows Mayur Demo and three results |
+| Edit the test shipment | [Form](win-editscreen-light.png) · [Status and delete actions](win-edit-actions-light.png) · [Refreshed list](win-edit-success.png) shows Mayur Demo Updated |
+| Confirm deletion | [Prompt](win-confirm.png) · [Refreshed list](win-delete-success.png) shows two remaining shipments |
+| 400 validation | [Weight field](win-400.png) shows the allowed range |
+| 401 session expiry | [Return to sign-in](win-expired.png) |
+| 403 permission refusal | [Courier delete refused](win-403.png) |
+| 409 conflict | [Duplicate tracking number](win-409.png) |
+| Network failure | [Dashboard with Retry](win-retry.png). The tester reported successful recovery after restarting the API and pressing Retry. |
 
-Use an unused APX- followed by eight digits, Sample Recipient, 9000000000, 12 Sample Road, Pune and 2.50 kg. Verify Save enables only when complete. Save once, reopen, edit address and check the refreshed result. Keep a Created shipment for the delete checks.
+## Review guide
 
-| Additional file | Reproduction |
-| --- | --- |
-| win-400.png | Submit 71 kg with otherwise valid fields. Capture the WeightKg validation message. |
-| win-409.png | Reuse an existing tracking number on New with valid details. Capture the conflict. |
-| win-403.png | Sign in as Courier and confirm Delete on the disposable Created row. Capture refusal and verify the row remains. |
-| win-expired.png | Leave the session open past the 15-minute token lifetime plus clock tolerance, then refresh. Capture Session expired. |
-| win-confirm.png | As Admin open Delete and cancel first. Verify the row remains. Confirm on a second attempt and check the refreshed list. |
-| win-retry.png | Stop the API and refresh. Restart the same profile and retry. |
-| win-empty.png | Search for a city with no matches. Clear the search and tap All. |
-| win-flyout.png | Open the flyout to show the fictional user and four routes. |
+| Part | Marks | Implementation |
+| --- | ---: | --- |
+| Architecture | 20 | [Project](../../ApexPost.Branch/ApexPost.Branch.csproj) and [platforms](../../ApexPost.Branch/Platforms) |
+| XAML | 25 | [Styles](../../ApexPost.Branch/Resources/Styles/Branch.xaml) and [markup extension](../../ApexPost.Branch/Controls/Helpers.cs) |
+| Layout | 25 | [Views](../../ApexPost.Branch/Views) and [layout rationale](../../MAUI-DESIGN.md) |
+| Controls | 30 | [Handlers](../../ApexPost.Branch/MauiProgram.cs) and [controls](../../ApexPost.Branch/Controls) |
+| MVVM | 40 | [ViewModels](../../ApexPost.Branch/ViewModels) and [commands](../../ApexPost.Branch/ViewModels/Commands.cs) |
+| Navigation | 25 | [Shell](../../ApexPost.Branch/AppShell.xaml) and [bottom bar](../../ApexPost.Branch/Controls/BottomBar.xaml) |
+| API | 25 | [Services](../../ApexPost.Branch/Services) and [typed sign-in](../../ApexPost.Client/ApexPostClient.Session.cs) |
+| Documentation | 10 | [Setup and AI disclosure](../../README.md) and [design](../../MAUI-DESIGN.md) |
 
-Also check Previous and Next with more than ten records, repeat taps, Courier status update on another test shipment, active route suppression and a stale details refresh after deletion from a second session.
-
-## Android
-
-Save android-shipments.png from the emulator showing the populated live list with the Android system bar, badges and floating action. Exercise sign-in, search, details, create, edit, delete and sign-out as well. Record actual outcomes here.
-
-## Submission
-
-Review git status, stage only sanitized screenshots and your notes, and commit to week7-8-maui. Include your own changes in the AI disclosure. Check both builds and evidence in the pull request before merging to master.
+The marks above are rubric weights. The screenshots show page one only and Created badges. To check paging, use more than ten shipments and navigate Next then Previous. To check different badge colours, change a disposable shipment to an allowed next status as Courier and refresh. Keep a separate Created record for the Admin delete test.

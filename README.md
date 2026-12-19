@@ -20,7 +20,7 @@ Set-Clipboard -Value ''
 
 [Design and API limitations](MAUI-DESIGN.md) · [Live evidence checklist](docs/week7-8/README.md)
 
-AI disclosure. OpenAI Codex drafted the MAUI project, partial typed client, views, commands, build checks and documentation. The implementation adapts the brief to the actual development token endpoint, separates status changes from edits and labels the dashboard as all dates. Native verification and learner revisions are pending. Record your actual changes before submission.
+AI disclosure. OpenAI Codex drafted the MAUI project, partial typed client, views, commands, build checks and documentation. The implementation adapts the brief to the actual development token endpoint, separates status changes from edits and labels the dashboard as all dates. The learner ran local builds and live checks, reported the missing back action, set up physical Android testing over USB and committed Windows and Android evidence. Codex added explicit back navigation, refreshed bottom-bar command availability and adapted the Debug address for USB. See the linked evidence for observed results.
 
 ---
 

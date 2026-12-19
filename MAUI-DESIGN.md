@@ -38,7 +38,7 @@ flowchart TD
   S -->|Expired session| L
 ```
 
-The bottom ContentView uses ActiveRoute and absolute routes //dashboard, //shipments and //settings. The flyout also exposes //new. Selecting the active bottom route does nothing. Details receives a model built from the tapped row. Editing receives the refreshed shipment. Cancel pops one page. Save or delete returns to the list and its appearance reloads data.
+The bottom ContentView uses ActiveRoute and absolute routes //dashboard, //shipments and //settings. The flyout also exposes //new. Selecting the active bottom route does nothing. Details receives a model built from the tapped row. Editing receives the refreshed shipment. Back to shipments pops the details page. Cancel on edit pops one page. Save or delete returns to the list and its appearance reloads data.
 
 ## Screen decisions
 
@@ -60,4 +60,4 @@ In the table, S means /api/v2/shipments and T means S/{trackingNumber}.
 - ShipmentV2 exposes neither a creation timestamp nor a date filter. TotalCount is across all dates. A scan date cannot establish the booking date.
 - The write DTOs omit branch and creation status. City is the destination. There is no branch picker or invented branch assignment. The server sets initial status. Only edit offers a separate status picker. The API checks Courier for PATCH and Admin for DELETE. The app displays refusals.
 - Exact-city filtering is the available list search. In-memory mode is for UI practice only. It implements the same shapes without replicating server validation or authorization.
-- Android Debug targets the emulator host over HTTP for this lab. Release uses HTTPS and needs a trusted server and real authentication before deployment.
+- Android Debug uses 10.0.2.2:5278 on the emulator and 127.0.0.1:5278 on physical devices with adb reverse over USB. Both use development HTTP. Release uses HTTPS and needs a trusted server and real authentication before deployment.
