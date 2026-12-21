@@ -9,7 +9,7 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
             Phone = "9000000000", Address = "12 Sample Road" }
     }).ToList();
 
-    public Task SignIn(string user, string password, string role) => Task.CompletedTask;
+    public Task<string> SignIn(string user, string password) => Task.FromResult("Sample");
     public void Clear() { }
     public Task<PageResponseOfShipmentV2> List(int page, DeliveryStatus? status, string? city)
     {

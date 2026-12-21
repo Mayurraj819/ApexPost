@@ -18,7 +18,7 @@ public static class Endpoint
 
 public interface IShipmentDataService
 {
-    Task SignIn(string user, string password, string role);
+    Task<string> SignIn(string user, string password);
     void Clear();
     Task<PageResponseOfShipmentV2> List(int page, DeliveryStatus? status, string? city);
     Task<ShipmentV2> Get(string number);
@@ -37,11 +37,12 @@ public sealed class ApiShipmentDataService : IShipmentDataService
     private readonly ApexPostClient client;
     public ApiShipmentDataService() => client = new(http) { ReadResponseAsString = true };
 
-    public async Task SignIn(string user, string password, string role)
+    public async Task<string> SignIn(string user, string password)
     {
         Clear();
-        var token = await client.SignInDevelopmentAsync(user, password, role);
-        http.DefaultRequestHeaders.Authorization = new("Bearer", token);
+        var session = await client.LoginAsync(user, password);
+        http.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
+        return session.Role;
     }
 
     public void Clear() => http.DefaultRequestHeaders.Authorization = null;
