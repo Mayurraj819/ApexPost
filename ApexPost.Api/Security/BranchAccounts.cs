@@ -9,9 +9,10 @@ using Microsoft.IdentityModel.Tokens;
 namespace ApexPost.Api.Security;
 
 // Accept credentials only. Reject client-supplied roles and other unexpected fields.
-[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class LoginCredentials
 {
+    [JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement>? Extra { get; init; }
     public string? Username { get; init; }
     public string? Password { get; init; }
 }
@@ -48,6 +49,8 @@ internal sealed class BranchAccounts
         if (!context.Request.IsHttps && !localDebug)
             return Results.Problem(statusCode: 403, detail: "HTTPS required.");
 
+        if (input.Extra is { Count: > 0 })
+            return Results.Problem(statusCode: 400, detail: "Only username and password are accepted.");
         if (string.IsNullOrWhiteSpace(input.Username) || input.Username.Length > 100 ||
             string.IsNullOrEmpty(input.Password) || input.Password.Length > 256)
             return Results.Problem(statusCode: 400, detail: "Enter a username and password.");
