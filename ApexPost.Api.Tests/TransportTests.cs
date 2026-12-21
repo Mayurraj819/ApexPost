@@ -18,10 +18,10 @@ public sealed class ApiFactory(string environment = "Development", bool explode 
         builder.UseEnvironment(environment);
         builder.UseSetting("Jwt:Issuer",SecurityTokens.Issuer);
         builder.UseSetting("Jwt:Audience",SecurityTokens.Audience);
-        builder.UseSetting("Jwt:SigningKey",Convert.ToBase64String(SecurityTokens.Key));
+        builder.UseSetting("BranchLogin:SigningKey",Convert.ToBase64String(SecurityTokens.Key));
         builder.UseSetting("Partners:ApiKeys:0",SecurityTokens.PartnerKey);
         builder.UseSetting("ConnectionStrings:ApexPost", "Server=localhost;Database=Api_Transport_NoConnection;Integrated Security=true;TrustServerCertificate=true");
-        builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:ApexPost"] = "Server=localhost;Database=Api_Transport_NoConnection;Integrated Security=true;TrustServerCertificate=true" }));
+        builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?> { ["BranchLogin:SigningKey"] = Convert.ToBase64String(SecurityTokens.Key), ["ConnectionStrings:ApexPost"] = "Server=localhost;Database=Api_Transport_NoConnection;Integrated Security=true;TrustServerCertificate=true" }));
         builder.ConfigureServices(s =>
         {
             if(authenticate) s.AddAuthentication(o=>{o.DefaultAuthenticateScheme="TransportTest";o.DefaultChallengeScheme="TransportTest";o.DefaultForbidScheme="TransportTest";}).AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,TransportAuthentication>("TransportTest",_=>{});

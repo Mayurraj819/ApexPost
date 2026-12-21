@@ -54,7 +54,7 @@ internal static class ApiSecurity
 
     internal static SymmetricSecurityKey SigningKey(IConfiguration config)
     {
-        var bytes = Convert.FromBase64String(config["Jwt:SigningKey"] ?? throw new InvalidOperationException("Configure Jwt:SigningKey with the Part D setup script."));
+        var bytes = Convert.FromBase64String(config["BranchLogin:SigningKey"] ?? throw new InvalidOperationException("Configure BranchLogin:SigningKey using --setup-branch-accounts."));
         if (bytes.Length < 32)
             throw new InvalidOperationException("JWT signing key requires at least 32 random bytes.");
         return new(bytes);

@@ -27,6 +27,7 @@ internal static class AccountSetup
         var hasher = new PasswordHasher<string>();
         var values = new Dictionary<string, string>
         {
+            ["BranchLogin:SigningKey"] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(64)),
             ["BranchLogin:AdminHash"] = hasher.HashPassword(BranchAccounts.Admin, admin),
             ["BranchLogin:CourierHash"] = hasher.HashPassword(BranchAccounts.Courier, courier)
         };
@@ -40,7 +41,7 @@ internal static class AccountSetup
         child.StandardInput.WriteLine(JsonSerializer.Serialize(values));
         child.StandardInput.Close();
         child.WaitForExit();
-        if (child.ExitCode == 0) Console.WriteLine("Account hashes saved. Restart the development API.");
+        if (child.ExitCode == 0) Console.WriteLine("Account hashes saved and account signing key rotated. Restart the development API.");
         return child.ExitCode;
     }
 
