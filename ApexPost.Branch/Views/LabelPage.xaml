@@ -8,8 +8,12 @@
   <Label Text="{Binding TrackingNumber}" FontSize="18" TextColor="Black" FontAttributes="Bold"/>
   <Label Text="{Binding Row.Recipient.City, StringFormat='Recipient city: {0}'}" TextColor="Black"/>
   <Label Text="{Binding Row.WeightKg, StringFormat='Weight: {0:F2} kg'}" TextColor="Black"/>
-  <zxing:BarcodeGeneratorView Value="{Binding TrackingNumber}" Format="QrCode" ForegroundColor="Black" BackgroundColor="White" HeightRequest="180" WidthRequest="180" HorizontalOptions="Center" Margin="8"/>
-  <zxing:BarcodeGeneratorView Value="{Binding TrackingNumber}" Format="Code128" ForegroundColor="Black" BackgroundColor="White" HeightRequest="95" HorizontalOptions="Fill" Margin="8"/>
+  <Grid HeightRequest="180" WidthRequest="180" HorizontalOptions="Center" Margin="8">
+   <zxing:BarcodeGeneratorView Value="{Binding TrackingNumber}" Format="QrCode" ForegroundColor="Black" BackgroundColor="White"/>
+  </Grid>
+  <Grid RowDefinitions="95" Margin="8">
+   <zxing:BarcodeGeneratorView x:Name="LinearCode" Format="Code128" ForegroundColor="Black" BackgroundColor="White"/>
+  </Grid>
   <Label Text="{Binding TrackingNumber}" TextColor="Black" HorizontalTextAlignment="Center"/>
  </VerticalStackLayout>
 </Border>
