@@ -17,13 +17,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Install Windows MAUI workload
-        run: dotnet workload install maui-windows
+      - name: Install Windows and Android MAUI workloads
+        run: dotnet workload install maui-windows maui-android
       - name: Compile Windows MAUI app
         shell: pwsh
         run: |
           dotnet --info
-          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -f net10.0-windows10.0.19041.0 -p:TargetFrameworks=net10.0-windows10.0.19041.0 --nologo 2>&1 | Tee-Object week9-windows-build.log
+          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -f net10.0-windows10.0.19041.0 --nologo 2>&1 | Tee-Object week9-windows-build.log
           exit $LASTEXITCODE
       - name: Preserve compiler log
         if: always()
