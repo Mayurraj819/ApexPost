@@ -7,11 +7,11 @@ namespace ApexPost.Branch;
 public abstract partial class Screen(IShipmentDataService service) : ObservableObject
 {
     protected IShipmentDataService Data { get; } = service;
-    [ObservableProperty] private string message = "";
+    [ObservableProperty] public partial string Message { get; set; } = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Ready)), NotifyCanExecuteChangedFor(nameof(LoadCommand))]
-    private bool isBusy;
+    public partial bool IsBusy { get; set; }
     public bool Ready => !IsBusy;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRetry))] private bool retryAvailable;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRetry))] public partial bool RetryAvailable { get; set; }
     public bool CanRetry => RetryAvailable;
     private Func<Task>? retry;
     protected virtual Task LoadCore() => Task.CompletedTask;

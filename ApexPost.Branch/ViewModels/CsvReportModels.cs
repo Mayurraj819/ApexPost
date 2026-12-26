@@ -6,14 +6,14 @@ public sealed partial class CsvImportModel(IShipmentDataService service) : Scree
 {
     private List<CsvRow> rows=[];
     public ObservableCollection<CsvGroup> Groups { get; }=[];
-    [ObservableProperty] private string fileName="No CSV selected";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ImportCommand))] private int readyCount;
-    [ObservableProperty] private int processed;
-    [ObservableProperty] private int total;
-    [ObservableProperty] private int succeeded;
-    [ObservableProperty] private int failed;
-    [ObservableProperty] private double progress;
-    [ObservableProperty] private string result="Select a file to preview.";
+    [ObservableProperty] public partial string FileName { get; set; }="No CSV selected";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ImportCommand))] public partial int ReadyCount { get; set; }
+    [ObservableProperty] public partial int Processed { get; set; }
+    [ObservableProperty] public partial int Total { get; set; }
+    [ObservableProperty] public partial int Succeeded { get; set; }
+    [ObservableProperty] public partial int Failed { get; set; }
+    [ObservableProperty] public partial double Progress { get; set; }
+    [ObservableProperty] public partial string Result { get; set; }="Select a file to preview.";
     [RelayCommand] private Task Pick() => Run(async () =>
     {
         var types=new FilePickerFileType(new Dictionary<DevicePlatform,IEnumerable<string>>
@@ -78,8 +78,8 @@ public sealed partial class DayReportModel(IShipmentDataService service) : Scree
 {
     public ObservableCollection<IntakeRecord> Records { get; }=[];
     public ObservableCollection<string> Summary { get; }=[];
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ExportCommand))] private int count;
-    [ObservableProperty] private string savedFile="";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ExportCommand))] public partial int Count { get; set; }
+    [ObservableProperty] public partial string SavedFile { get; set; }="";
     protected override async Task LoadCore()
     {
         Records.Clear(); Summary.Clear();

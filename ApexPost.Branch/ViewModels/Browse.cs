@@ -2,8 +2,8 @@ namespace ApexPost.Branch;
 
 public sealed partial class LoginModel : Screen
 {
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] private string user = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] private string password = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] public partial string User { get; set; } = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] public partial string Password { get; set; } = "";
     public LoginModel(IShipmentDataService service, string note) : base(service) => Message = note;
     private bool CanSubmit() => !string.IsNullOrWhiteSpace(User) && !string.IsNullOrWhiteSpace(Password) && Ready;
     [RelayCommand(CanExecute = nameof(CanSubmit), AllowConcurrentExecutions = false)]
@@ -16,10 +16,10 @@ public sealed partial class LoginModel : Screen
 
 public sealed partial class DashboardModel(IShipmentDataService service) : Screen(service)
 {
-    [ObservableProperty] private int total;
-    [ObservableProperty] private int transit;
-    [ObservableProperty] private int delivered;
-    [ObservableProperty] private int failed;
+    [ObservableProperty] public partial int Total { get; set; }
+    [ObservableProperty] public partial int Transit { get; set; }
+    [ObservableProperty] public partial int Delivered { get; set; }
+    [ObservableProperty] public partial int Failed { get; set; }
     [RelayCommand] private Task Go(string route) => Shell.Current.GoToAsync(route is "new" or "shipments" ? "//" + route : route);
     protected override async Task LoadCore()
     {
@@ -32,11 +32,11 @@ public sealed partial class DashboardModel(IShipmentDataService service) : Scree
 public sealed partial class ShipmentsModel(IShipmentDataService service) : Screen(service)
 {
     public ObservableCollection<ShipmentV2> Items { get; } = [];
-    [ObservableProperty] private string city = "";
-    [ObservableProperty] private string filter = "All";
+    [ObservableProperty] public partial string City { get; set; } = "";
+    [ObservableProperty] public partial string Filter { get; set; } = "All";
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(NextCommand)), NotifyCanExecuteChangedFor(nameof(PreviousCommand))]
-    private int number = 1;
-    [ObservableProperty] private string summary = "";
+    public partial int Number { get; set; } = 1;
+    [ObservableProperty] public partial string Summary { get; set; } = "";
     private string? appliedCity;
     private int total;
     protected override Task LoadCore() => Fetch(Number, Filter, appliedCity);
@@ -61,10 +61,10 @@ public sealed partial class ShipmentsModel(IShipmentDataService service) : Scree
 
 public sealed partial class DetailsModel(IShipmentDataService service) : Screen(service), IQueryAttributable
 {
-    [ObservableProperty] private ShipmentV2? row;
+    [ObservableProperty] public partial ShipmentV2? Row { get; set; }
     public ObservableCollection<ScanResponse> Scans { get; } = [];
     public ObservableCollection<IntakeRecord> Intakes { get; } = [];
-    [ObservableProperty] private bool history;
+    [ObservableProperty] public partial bool History { get; set; }
     private string tracking = "";
     public void ApplyQueryAttributes(IDictionary<string, object> query) => tracking = Routes.Read(query, "trackingNumber", tracking);
     protected override async Task LoadCore()
@@ -84,8 +84,8 @@ public sealed partial class DetailsModel(IShipmentDataService service) : Screen(
 public sealed partial class SettingsModel : Screen
 {
     public string[] Themes { get; } = ["System", "Light", "Dark"];
-    [ObservableProperty] private string theme = App.ThemeMode;
-    [ObservableProperty] private int bagLimit = Preferences.Default.Get("bag-limit", 20);
+    [ObservableProperty] public partial string Theme { get; set; } = App.ThemeMode;
+    [ObservableProperty] public partial int BagLimit { get; set; } = Preferences.Default.Get("bag-limit", 20);
     public int[] Limits { get; } = [5, 10, 20, 30, 50, 100];
     public SettingsModel(IShipmentDataService service) : base(service) { }
     partial void OnThemeChanged(string value) => App.Theme(value);

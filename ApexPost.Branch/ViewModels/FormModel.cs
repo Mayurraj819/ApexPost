@@ -3,25 +3,25 @@ namespace ApexPost.Branch;
 public sealed partial class FormModel(IShipmentDataService service) : Screen(service), IQueryAttributable
 {
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Creating)), NotifyPropertyChangedFor(nameof(Heading))]
-    private bool editing;
+    public partial bool Editing { get; set; }
     public bool Creating => !Editing;
     public string Heading => Editing ? "Edit shipment" : "New shipment";
     public DeliveryStatus[] Statuses { get; } = Enum.GetValues<DeliveryStatus>();
-    [ObservableProperty] private DeliveryStatus status;
+    [ObservableProperty] public partial DeliveryStatus Status { get; set; }
     private DeliveryStatus original;
     private bool loaded;
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string trackingNumber = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string recipientName = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string recipientPhone = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string address = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string city = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string weightKg = "";
-    [ObservableProperty] private string trackingNumberError = "";
-    [ObservableProperty] private string recipientNameError = "";
-    [ObservableProperty] private string recipientPhoneError = "";
-    [ObservableProperty] private string addressError = "";
-    [ObservableProperty] private string cityError = "";
-    [ObservableProperty] private string weightKgError = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial string TrackingNumber { get; set; } = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial string RecipientName { get; set; } = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial string RecipientPhone { get; set; } = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial string Address { get; set; } = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial string City { get; set; } = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial string WeightKg { get; set; } = "";
+    [ObservableProperty] public partial string TrackingNumberError { get; set; } = "";
+    [ObservableProperty] public partial string RecipientNameError { get; set; } = "";
+    [ObservableProperty] public partial string RecipientPhoneError { get; set; } = "";
+    [ObservableProperty] public partial string AddressError { get; set; } = "";
+    [ObservableProperty] public partial string CityError { get; set; } = "";
+    [ObservableProperty] public partial string WeightKgError { get; set; } = "";
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {

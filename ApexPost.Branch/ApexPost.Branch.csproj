@@ -6,6 +6,8 @@
     <SingleProject>true</SingleProject>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Toolkit 8.4 requires preview language mode for its WinRT-compatible partial property generator. -->
+    <LangVersion>preview</LangVersion>
     <ApplicationTitle>ApexPost Branch</ApplicationTitle>
     <ApplicationId>com.apexpost.branch</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>

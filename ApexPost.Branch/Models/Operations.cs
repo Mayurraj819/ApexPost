@@ -43,14 +43,14 @@ public sealed partial class CsvRow : ObservableObject
         Line = line;
         Shipment = shipment;
         Valid = string.IsNullOrEmpty(reason);
-        state = Valid ? "Ready" : "Invalid";
-        reasonText = reason;
+        State = Valid ? "Ready" : "Invalid";
+        ReasonText = reason;
     }
 
     public int Line { get; }
     public CreateShipmentRequest? Shipment { get; }
     public string TrackingNumber => Shipment?.TrackingNumber ?? "(unreadable)";
     public bool Valid { get; }
-    [ObservableProperty] private string state;
-    [ObservableProperty] private string reasonText;
+    [ObservableProperty] public partial string State { get; set; }
+    [ObservableProperty] public partial string ReasonText { get; set; }
 }

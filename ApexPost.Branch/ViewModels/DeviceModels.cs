@@ -4,16 +4,16 @@ namespace ApexPost.Branch;
 
 public sealed partial class ScannerModel(IShipmentDataService service) : Screen(service), IQueryAttributable
 {
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] private string manualValue = "";
-    [ObservableProperty] private string decodedValue = "";
-    [ObservableProperty] private string status = "Ready to scan";
-    [ObservableProperty] private Color feedbackColor = Colors.Gray;
-    [ObservableProperty] private bool canCreate;
-    [ObservableProperty] private bool bagMode;
-    [ObservableProperty] private string bagCount = "";
-    [ObservableProperty] private bool cameraEnabled;
-    [ObservableProperty] private bool torchOn;
-    [ObservableProperty] private long decodeMs;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] public partial string ManualValue { get; set; } = "";
+    [ObservableProperty] public partial string DecodedValue { get; set; } = "";
+    [ObservableProperty] public partial string Status { get; set; } = "Ready to scan";
+    [ObservableProperty] public partial Color FeedbackColor { get; set; } = Colors.Gray;
+    [ObservableProperty] public partial bool CanCreate { get; set; }
+    [ObservableProperty] public partial bool BagMode { get; set; }
+    [ObservableProperty] public partial string BagCount { get; set; } = "";
+    [ObservableProperty] public partial bool CameraEnabled { get; set; }
+    [ObservableProperty] public partial bool TorchOn { get; set; }
+    [ObservableProperty] public partial long DecodeMs { get; set; }
     private DispatchBag? bag;
     private string purpose = "find";
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -78,17 +78,17 @@ public sealed partial class ScannerModel(IShipmentDataService service) : Screen(
 
 public sealed partial class IntakeModel(IShipmentDataService service) : Screen(service), IQueryAttributable
 {
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string trackingNumber = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial string TrackingNumber { get; set; } = "";
     public string[] Conditions { get; } = ["Good","Damaged","Wet","Opened"];
     public string[] Accuracies { get; } = ["Medium","High"];
-    [ObservableProperty] private string condition = "Good";
-    [ObservableProperty] private string notes = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string photoPath = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private GpsFix? fix;
-    [ObservableProperty] private string accuracy = "High";
-    [ObservableProperty] private bool reducePhoto = true;
-    [ObservableProperty] private string photoSizes = "No photo captured";
-    [ObservableProperty] private string locationStatus = "No location captured";
+    [ObservableProperty] public partial string Condition { get; set; } = "Good";
+    [ObservableProperty] public partial string Notes { get; set; } = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial string PhotoPath { get; set; } = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] public partial GpsFix? Fix { get; set; }
+    [ObservableProperty] public partial string Accuracy { get; set; } = "High";
+    [ObservableProperty] public partial bool ReducePhoto { get; set; } = true;
+    [ObservableProperty] public partial string PhotoSizes { get; set; } = "No photo captured";
+    [ObservableProperty] public partial string LocationStatus { get; set; } = "No location captured";
     public string PhotoButton => DeviceInfo.Platform == DevicePlatform.WinUI ? "Pick photo (Windows fallback)" : "Take / retake photo";
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
@@ -129,9 +129,9 @@ public sealed partial class BagModel(IShipmentDataService service) : Screen(serv
 {
     public DispatchBag Bag { get; private set; } = new();
     public ObservableCollection<BagGroup> Groups { get; } = [];
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CloseCommand))] private int count;
-    [ObservableProperty] private int limit;
-    [ObservableProperty] private string rejected = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CloseCommand))] public partial int Count { get; set; }
+    [ObservableProperty] public partial int Limit { get; set; }
+    [ObservableProperty] public partial string Rejected { get; set; } = "";
     public void ApplyQueryAttributes(IDictionary<string,object> query) => Refresh();
     protected override Task LoadCore() { Refresh(); return Task.CompletedTask; }
     private void Refresh()
@@ -146,8 +146,8 @@ public sealed partial class BagModel(IShipmentDataService service) : Screen(serv
 }
 public sealed partial class BagSummaryModel(IShipmentDataService service) : Screen(service), IQueryAttributable
 {
-    [ObservableProperty] private DispatchBag? bag;
-    [ObservableProperty] private string summary = "";
+    [ObservableProperty] public partial DispatchBag? Bag { get; set; }
+    [ObservableProperty] public partial string Summary { get; set; } = "";
     public void ApplyQueryAttributes(IDictionary<string,object> query)
     {
         if (query.TryGetValue("bag",out var obj) && obj is DispatchBag value)
@@ -157,8 +157,8 @@ public sealed partial class BagSummaryModel(IShipmentDataService service) : Scre
 }
 public sealed partial class LabelModel(IShipmentDataService service) : Screen(service), IQueryAttributable
 {
-    [ObservableProperty] private ShipmentV2? row;
-    [ObservableProperty] private string trackingNumber = "";
+    [ObservableProperty] public partial ShipmentV2? Row { get; set; }
+    [ObservableProperty] public partial string TrackingNumber { get; set; } = "";
     public void ApplyQueryAttributes(IDictionary<string,object> query) => TrackingNumber=Routes.Read(query,"trackingNumber",TrackingNumber);
     protected override async Task LoadCore() { if (TrackingRules.IsValid(TrackingNumber)) Row=await Data.Get(TrackingNumber); }
 }
@@ -166,10 +166,10 @@ public sealed partial class BranchFinderModel(IShipmentDataService service) : Sc
 {
     public ObservableCollection<BranchDistance> Branches { get; } = [];
     public string[] Accuracies { get; } = ["Medium","High"];
-    [ObservableProperty] private string accuracy = "High";
-    [ObservableProperty] private GpsFix? fix;
-    [ObservableProperty] private string locationStatus = "Find branches using your current location.";
-    [ObservableProperty] private BranchDistance? selected;
+    [ObservableProperty] public partial string Accuracy { get; set; } = "High";
+    [ObservableProperty] public partial GpsFix? Fix { get; set; }
+    [ObservableProperty] public partial string LocationStatus { get; set; } = "Find branches using your current location.";
+    [ObservableProperty] public partial BranchDistance? Selected { get; set; }
     partial void OnSelectedChanged(BranchDistance? value)
     {
         if (value is null) return;
