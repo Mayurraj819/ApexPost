@@ -1,26 +1,53 @@
-# Weeks 7–8 · ApexPost Branch
+# ApexPost Branch · account login alternative
 
-Use branch `week7-8-maui` and Visual Studio 2026 on Windows with .NET 10 MAUI, Windows App SDK, Android SDK, JDK and an Android emulator installed. Start from the repository root. Use the same migrated local ApexPost database and API user secrets as Week 6. No changes to the server are required.
+This optional branch `week7-8-account-auth` changes the API and the MAUI sign-in screen together. The original submission remains on master. Use both projects from the same branch. The older Week 6 admin, scripts that request /dev/token and existing login screenshots belong to the original submission. This branch removes that endpoint and uses a separate signing key. No shipment table changes are required.
 
-1. Open Developer PowerShell. Run `powershell -NoProfile -File .\scripts\week7-8\Check-Branch.ps1` to build the client app for both targets and the API. If workloads are missing, install the .NET MAUI workload in Visual Studio Installer.
-2. If setting up for the first time, follow the database instructions below and run `.\scripts\partD\Setup-PartD.ps1 -ConnectionString '<your local ApexPost connection string>'` with the actual local connection string. For existing Week 6 setups, keep the current secrets. Trust the Windows development certificate with `dotnet dev-certs https --trust`.
-3. For Windows run `dotnet run --project ApexPost.Api --launch-profile https`. Open ApexPost.slnx, choose ApexPost.Branch as the only startup project, Debug, Windows Machine, F5. The app calls https://localhost:7268/.
-4. Use a fictional user ID such as ADMIN-DEMO, the local DevelopmentTokens bootstrap key and the Admin or Courier role. The API has no account/password endpoint. To paste the key privately from a second PowerShell window, run the following and clear the clipboard after pasting. Disable clipboard history and sync for this step. Do not share the key, log it or capture it.
+## Local Windows setup
+
+Use Visual Studio 2026 with .NET 10 MAUI and the existing migrated development database. Stop the previous API first. Run in an interactive PowerShell terminal from the repository root. On a fresh machine configure the ApexPost.Api connection string and run the existing EF migrations first.
 
 ```powershell
-. .\scripts\partD\Secrets.ps1
-Set-Clipboard -Value ((Read-ApiSecrets)['DevelopmentTokens:BootstrapKey'])
-# After pasting into the masked entry
-Set-Clipboard -Value ''
+git fetch origin
+git switch week7-8-account-auth
+git pull --ff-only origin week7-8-account-auth
+dotnet run --project ApexPost.Api --no-launch-profile -- --setup-branch-accounts
 ```
 
-5. For Android stop the Windows API process first. Run `dotnet run --project ApexPost.Api --launch-profile http` in Development with only HTTP port 5278 listening. Select Debug and an Android emulator (API 24+) in Visual Studio and press F5. The emulator reaches host loopback at http://10.0.2.2:5278/. Use only a disposable local lab key and fictional data on this development connection. Do not expose this server to the LAN. A redirect to HTTPS means the HTTPS profile or a redirect port is still active. The token endpoint is loopback-only. A 403 at sign-in requires checking the host connection and profile. Do not disable server checks.
-6. For a physical Android phone use the same HTTP profile on your development computer. Enable USB debugging and approve that computer on the unlocked phone. In an Android SDK command prompt run `adb devices`, then `adb reverse tcp:5278 tcp:5278` with just the phone connected. Debug uses http://127.0.0.1:5278/ on physical Android and the emulator address on virtual Android. Verify /swagger on the phone, select the phone in Visual Studio, and run Debug. Repeat forwarding after reconnecting. Remove it with `adb reverse --remove tcp:5278` when finished.
-7. Addresses are in [Shipments.cs](ApexPost.Branch/Services/Shipments.cs). For Week 7 sample mode change only `new ApiShipmentDataService()` to `new InMemoryShipmentDataService()` in App.xaml.cs and use dummy entries. Restore live mode before evidence capture.
+The local operator sets separate disposable passphrases for ADMIN-DEMO and COURIER-01. Type 15–256 characters and confirm each. Input stays hidden. Running setup again replaces both hashes and rotates only the account signing key. Restart the API afterwards. Setup uses the API's local .NET User Secrets ID and leaves the original JWT key, database and partner settings intact. User Secrets is a development store, so keep the Windows account private. Never commit secrets or paste them into screenshots.
 
-[Design and API limitations](MAUI-DESIGN.md) · [Live evidence checklist](docs/week7-8/README.md)
+```powershell
+dotnet test ApexPost.Api.Tests --filter FullyQualifiedName~BranchLoginTests
+dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0
+dotnet run --project ApexPost.Api --launch-profile https
+```
 
-AI disclosure. OpenAI Codex drafted the MAUI project, partial typed client, views, commands, build checks and documentation. The implementation adapts the brief to the actual development token endpoint, separates status changes from edits and labels the dashboard as all dates. The learner ran local builds and live checks, reported the missing back action, set up physical Android testing over USB and committed Windows and Android evidence. Codex added explicit back navigation, refreshed bottom-bar command availability and adapted the Debug address for USB. See the linked evidence for observed results.
+Leave the API running. Start ApexPost.Branch in Debug on Windows Machine. Sign in with either account and its password. Use the existing trusted HTTPS development certificate. The MAUI client uses https://localhost:7268/. Login is part of the partial typed client and excluded from the frozen shipment OpenAPI documents.
+
+## Verification checklist
+
+- Try an incorrect password. Both an unknown user and incorrect password should show the same message. The eleventh login request within a single one-minute window from the same source IP returns 429.
+- Sign in as COURIER-01. Verify the flyout role, update the status of a disposable Created shipment to PickedUp and check that deletion is refused.
+- Sign out and sign in as ADMIN-DEMO. Confirm the new flyout role and try the delete confirmation on a separate disposable Created shipment. Verify the list refreshes.
+- Let a token expire, wait through the 30-second clock tolerance and refresh. Verify the login screen returns with Session expired.
+- Keep new evidence separate from [the original screenshots](docs/week7-8/README.md). Capture blank login in both themes, a failed attempt and each role header without credentials.
+
+## Optional Android lab only
+
+Debug uses the original local HTTP transport on port 5278. The API rejects HTTP login by default. Use only disposable test credentials on your own local development computer and a trusted device. Keep Kestrel on localhost. Do not expose it to the network. For a USB phone run `adb reverse tcp:5278 tcp:5278`. Start the following in a separate PowerShell session with the HTTPS profile stopped.
+
+```powershell
+$env:BranchLogin__AllowLocalHttp = 'true'
+try { dotnet run --project ApexPost.Api --launch-profile http }
+finally { Remove-Item Env:BranchLogin__AllowLocalHttp }
+```
+
+This exception requires Development and a loopback remote address. Android Debug selects http://127.0.0.1:5278/ for USB and http://10.0.2.2:5278/ for emulator. Stop the API and remove the forwarding with `adb reverse --remove tcp:5278` afterwards. Use trusted HTTPS outside this local lab.
+
+## Scope and authorship
+
+[Design](MAUI-DESIGN.md) covers the original UI architecture and the alternate login. Two fixed server accounts are intended for a lab. This implementation has no self-registration, password recovery, distributed throttling or token revocation service. Logout clears the client token. A previously issued token can remain valid until expiry. Use live mode for all authentication checks. InMemoryShipmentDataService is only a UI sample.
+
+OpenAI Codex assisted with the original application and the alternative login, setup, tests and documentation. The learner verified the original Windows and Android app, reported navigation issues and supplied the original screenshots. The alternative requires a separate build and runtime check.
 
 ---
 

@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -18,7 +17,6 @@ internal static class ApiSecurity
     internal static void AddCourierSecurity(this IServiceCollection services, IConfiguration config)
     {
         services.AddScoped<CourierOwnershipFilter>();
-        services.AddSingleton<DevelopmentTokens>();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
         {
             options.MapInboundClaims = false;
@@ -56,7 +54,7 @@ internal static class ApiSecurity
 
     internal static SymmetricSecurityKey SigningKey(IConfiguration config)
     {
-        var bytes = Convert.FromBase64String(config["Jwt:SigningKey"] ?? throw new InvalidOperationException("Configure Jwt:SigningKey with the Part D setup script."));
+        var bytes = Convert.FromBase64String(config["BranchLogin:SigningKey"] ?? throw new InvalidOperationException("Configure BranchLogin:SigningKey using --setup-branch-accounts."));
         if (bytes.Length < 32)
             throw new InvalidOperationException("JWT signing key requires at least 32 random bytes.");
         return new(bytes);
@@ -110,23 +108,3 @@ internal sealed class CourierOwnershipFilter : IAsyncActionFilter
     }
 }
 
-internal sealed record DevTokenRequest(string CourierId, string Role = "Courier");
-internal sealed record DevTokenResponse(string AccessToken, DateTimeOffset ExpiresAtUtc);
-internal sealed class DevelopmentTokens(IConfiguration config)
-{
-    internal IResult Issue(DevTokenRequest r, HttpContext c)
-    {
-        if (c.Connection.RemoteIpAddress is not { } ip || !IPAddress.IsLoopback(ip))
-            return Results.Problem(statusCode: 403, detail: "Development tokens are available only on the local host.");
-        var key = config["DevelopmentTokens:BootstrapKey"];
-        var header = c.Request.Headers["X-Development-Key"];
-        if (string.IsNullOrWhiteSpace(key) || header.Count != 1 || !ApiSecurity.EqualSecret(header[0] ?? "", key))
-            return Results.Problem(statusCode: 401, detail: "A development bootstrap key is required.");
-        if (string.IsNullOrWhiteSpace(r.CourierId) || r.CourierId.Length > 100 || r.Role is not ("Courier" or "Admin"))
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["token"] = ["Provide a fictional courierId and Courier or Admin role."] });
-        var expires = DateTimeOffset.UtcNow.AddMinutes(15);
-        var jwt = new JwtSecurityToken(config["Jwt:Issuer"] ?? "ApexPostDevelopment", config["Jwt:Audience"] ?? "ApexPostCourier", [new Claim("sub", r.CourierId), new Claim("courierId", r.CourierId), new Claim("role", r.Role), new Claim("jti", Guid.NewGuid().ToString("N"))], DateTime.UtcNow, expires.UtcDateTime, new SigningCredentials(ApiSecurity.SigningKey(config), SecurityAlgorithms.HmacSha256));
-        c.Response.Headers.CacheControl = "no-store";
-        return Results.Ok(new DevTokenResponse(new JwtSecurityTokenHandler().WriteToken(jwt), expires));
-    }
-}

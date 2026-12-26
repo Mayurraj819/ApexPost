@@ -1,13 +1,14 @@
 # Optional fixture for a private Windows development database.
 # Uses the local API only. Never edits or removes an existing shipment.
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot/../partD/Secrets.ps1"
 $api = 'https://localhost:7268'
-$key = (Read-ApiSecrets)['DevelopmentTokens:BootstrapKey']
-if (-not $key) { throw 'Run the Part D local setup first.' }
-$login = Invoke-RestMethod -Uri "$api/dev/token" -Method Post -MaximumRedirection 0 `
-    -Headers @{ 'X-Development-Key' = $key } -ContentType 'application/json' `
-    -Body (@{ courierId = 'COURIER-01'; role = 'Courier' } | ConvertTo-Json)
+$credential = Get-Credential -UserName 'COURIER-01' -Message 'Enter the local Courier password'
+if (-not $credential) { throw 'Sign-in cancelled.' }
+try {
+    $login = Invoke-RestMethod -Uri "$api/api/v2/auth/login" -Method Post -MaximumRedirection 0 `
+        -ContentType 'application/json' `
+        -Body (@{ username = 'COURIER-01'; password = $credential.GetNetworkCredential().Password } | ConvertTo-Json)
+} finally { Remove-Variable credential }
 if (-not $login.accessToken) { throw 'Local sign-in failed.' }
 $headers = @{ Authorization = "Bearer $($login.accessToken)" }
 $url = "$api/api/v2/shipments"

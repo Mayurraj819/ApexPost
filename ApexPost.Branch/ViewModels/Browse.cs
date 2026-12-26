@@ -5,8 +5,6 @@ public sealed class LoginModel : Screen
     private string user = "", password = "";
     public string User { get => user; set { SetProperty(ref user, value); Recheck(); } }
     public string Password { get => password; set { SetProperty(ref password, value); Recheck(); } }
-    public string[] Roles { get; } = ["Admin", "Courier"];
-    public string Role { get; set; } = "Admin";
     public AsyncRelayCommand Submit { get; }
     public LoginModel(IShipmentDataService service, string note) : base(service)
     {
@@ -14,8 +12,7 @@ public sealed class LoginModel : Screen
         Submit = CommandFor(async _ =>
         {
             var name = User.Trim();
-            var role = Role;
-            await Data.SignIn(name, Password, role);
+            var role = await Data.SignIn(name, Password);
             Password = "";
             App.Enter($"{name} · {role}");
         }, () => !string.IsNullOrWhiteSpace(User) && !string.IsNullOrWhiteSpace(Password));

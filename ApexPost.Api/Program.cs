@@ -14,6 +14,12 @@ using ApexPost.Infrastructure.Delivery;
 using Asp.Versioning;
 using Microsoft.OpenApi;
 
+if (args is ["--setup-branch-accounts"])
+{
+    Environment.ExitCode = AccountSetup.Run();
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSerilog((_, logger) => logger.ReadFrom.Configuration(builder.Configuration)
     .Enrich.WithProperty("MachineName", Environment.MachineName)
@@ -34,6 +40,18 @@ builder.Services.AddScoped<ApexPost.Application.Abstractions.Services.ICurrentAc
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions["traceId"] = Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier);
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddCourierSecurity(builder.Configuration);
+builder.Services.AddSingleton<BranchAccounts>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("branch-login", context =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "local",
+            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+            }));
+});
 builder.Services.AddApiVersioning(options =>
 {
     options.DefaultApiVersion = new ApiVersion(1, 0);
@@ -109,10 +127,13 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
-if(app.Environment.IsDevelopment())
-    app.MapPost("/dev/token",(DevTokenRequest request,HttpContext context,DevelopmentTokens tokens)=>tokens.Issue(request,context)).AllowAnonymous().ExcludeFromDescription();
+// Keep the versioned shipment OpenAPI snapshot stable. Auth uses a partial typed client.
+app.MapPost("/api/v2/auth/login", BranchAccounts.Login)
+    .AllowAnonymous().RequireRateLimiting("branch-login").ExcludeFromDescription();
 app.MapGet("/api/admin/session", (HttpContext context) =>
 {
     context.Response.Headers.CacheControl = "no-store";

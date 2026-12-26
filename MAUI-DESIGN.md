@@ -20,7 +20,7 @@ flowchart TD
   C --> API[ApexPost API]
 ```
 
-App owns one service. Generated DTOs are the models. ObservableObject raises property changes and ObservableCollection reports list updates. RelayCommand checks CanExecute. AsyncRelayCommand adds a running guard. Screen disables competing operations and handles API errors, retries and 401 root replacement. LoadOnShow invokes the load command on appearance. The login key is cleared on success and the bearer header is cleared on logout. No persistent cache is used.
+App owns one service. Generated DTOs are the models. ObservableObject raises property changes and ObservableCollection reports list updates. RelayCommand checks CanExecute. AsyncRelayCommand adds a running guard. Screen disables competing operations and handles API errors, retries and 401 root replacement. LoadOnShow invokes the load command on appearance. The password is cleared on success and the bearer header is cleared on logout. No persistent cache is used.
 
 ```mermaid
 flowchart TD
@@ -46,7 +46,7 @@ In the table, S means /api/v2/shipments and T means S/{trackingNumber}.
 
 | Screen | Layout and rationale | API |
 | --- | --- | --- |
-| Sign in | A narrow vertical stack keeps credentials together and scrolls above the keyboard | POST /dev/token |
+| Sign in | A narrow vertical stack keeps credentials together and scrolls above the keyboard | POST /api/v2/auth/login |
 | Dashboard | A two-column Grid aligns four totals, with actions below | GET S unfiltered and filtered by InTransit, Delivered and Failed |
 | Shipments | Grid reserves the list height, FlexLayout wraps filters, AbsoluteLayout floats New over CollectionView with footer clearance | GET S with exact city, status, page and pageSize |
 | Details | A Grid fixes the switch above a scrolling overview or an independent history CollectionView. A horizontal stack groups actions | GET T and GET T/scans |
@@ -56,8 +56,8 @@ In the table, S means /api/v2/shipments and T means S/{trackingNumber}.
 
 ## Contract gaps on master
 
-- DevelopmentTokens accepts courierId, role and X-Development-Key on loopback in Development only. It cannot validate staff passwords. A partial ApexPostClient method covers this route excluded from OpenAPI. No server or generated code was changed. A 401 on sign-in reports bad credentials. A protected request returning 401 clears the session. A 429 is mapped if returned.
+- LoginAsync sends only username and password. The API verifies ASP.NET Core Identity password hashes from local configuration, rejects extra fields and assigns the role from the account. ADMIN-DEMO maps to Admin and COURIER-01 maps to Courier. The JWT uses a separate signing key, carries sub, courierId and role, and expires after 15 minutes. The login route stays outside the generated shipment contract. No role picker or development token route remains. Invalid credentials return 401, protected 401 clears the session and rate limiting returns 429.
 - ShipmentV2 exposes neither a creation timestamp nor a date filter. TotalCount is across all dates. A scan date cannot establish the booking date.
 - The write DTOs omit branch and creation status. City is the destination. There is no branch picker or invented branch assignment. The server sets initial status. Only edit offers a separate status picker. The API checks Courier for PATCH and Admin for DELETE. The app displays refusals.
 - Exact-city filtering is the available list search. In-memory mode is for UI practice only. It implements the same shapes without replicating server validation or authorization.
-- Android Debug uses 10.0.2.2:5278 on the emulator and 127.0.0.1:5278 on physical devices with adb reverse over USB. Both use development HTTP. Release uses HTTPS and needs a trusted server and real authentication before deployment.
+- Android Debug uses 10.0.2.2:5278 on the emulator and 127.0.0.1:5278 on physical devices with adb reverse over USB. Local HTTP login requires an explicit loopback-only Development opt-in. Release needs a trusted HTTPS deployment.

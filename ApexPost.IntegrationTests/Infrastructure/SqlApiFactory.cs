@@ -19,7 +19,7 @@ internal sealed class SqlApiFactory(string connectionString) : WebApplicationFac
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:ApexPost", connectionString);
-        builder.UseSetting("Jwt:SigningKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+        builder.UseSetting("BranchLogin:SigningKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
             new Dictionary<string, string?> { ["ConnectionStrings:ApexPost"] = connectionString }));
         builder.ConfigureTestServices(services => services

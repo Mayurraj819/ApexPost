@@ -91,7 +91,7 @@ public abstract class Screen(IShipmentDataService service) : ObservableObject
                 Message = ex.StatusCode switch
                 {
                     400 => problem?.Detail ?? "Check the highlighted fields.",
-                    401 => "Incorrect user or development key.",
+                    401 => "Incorrect username or password.",
                     403 => "You don't have permission.",
                     404 => "Shipment not found.",
                     409 => problem?.Detail ?? problem?.Title ?? "Shipment conflict. Check the tracking number and status.",
