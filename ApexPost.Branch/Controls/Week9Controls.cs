@@ -32,7 +32,6 @@ public sealed class TrackingNumberBehavior : Behavior<Entry>
     {
         if(sender is not Entry entry) return;
         var upper=(e.NewTextValue??"").ToUpperInvariant();
-        if(upper.Length>12) upper=upper[..12];
         if(entry.Text!=upper) entry.Text=upper;
         Validate(entry);
     }

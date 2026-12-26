@@ -18,7 +18,9 @@ public sealed partial class CsvImportModel(IShipmentDataService service) : Scree
     {
         var types=new FilePickerFileType(new Dictionary<DevicePlatform,IEnumerable<string>>
         {
-            [DevicePlatform.Android]=["text/csv","text/comma-separated-values","application/csv","application/vnd.ms-excel","text/plain"],
+            // Android file providers can omit or misreport the MIME type.
+            // Validate the file extension and CSV contents after selection.
+            [DevicePlatform.Android]=["*/*"],
             [DevicePlatform.WinUI]=[".csv"]
         });
         var file=await FilePicker.Default.PickAsync(new PickOptions { PickerTitle="Select shipment CSV", FileTypes=types });
@@ -53,9 +55,11 @@ public sealed partial class CsvImportModel(IShipmentDataService service) : Scree
                 {
                     row.State=$"HTTP {ex.StatusCode}"; row.ReasonText=ex.StatusCode==409?"Existing tracking number (conflict).":"API validation failed (HTTP 400)."; Failed++;
                 }
-                catch(OperationCanceledException)
+                catch(Exception ex) when (ex is OperationCanceledException || ct.IsCancellationRequested)
                 {
-                    row.State="Verify"; row.ReasonText="Cancelled during request; check API before retrying."; throw;
+                    row.State="Verify";
+                    row.ReasonText="Cancelled during request; check API before retrying.";
+                    throw new OperationCanceledException("Import cancelled during a shipment request.", ex, ct);
                 }
                 catch(Exception ex)
                 {
