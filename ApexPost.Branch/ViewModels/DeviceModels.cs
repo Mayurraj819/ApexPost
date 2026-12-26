@@ -1,0 +1,190 @@
+using System.Diagnostics;
+using System.Text.Json;
+namespace ApexPost.Branch;
+
+public sealed partial class ScannerModel(IShipmentDataService service) : Screen(service), IQueryAttributable
+{
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] private string manualValue = "";
+    [ObservableProperty] private string decodedValue = "";
+    [ObservableProperty] private string status = "Ready to scan";
+    [ObservableProperty] private Color feedbackColor = Colors.Gray;
+    [ObservableProperty] private bool canCreate;
+    [ObservableProperty] private bool bagMode;
+    [ObservableProperty] private string bagCount = "";
+    [ObservableProperty] private bool cameraEnabled;
+    [ObservableProperty] private bool torchOn;
+    [ObservableProperty] private long decodeMs;
+    private DispatchBag? bag;
+    private string purpose = "find";
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        purpose = Routes.Read(query, "purpose", "find");
+        bag = query.TryGetValue("bag", out var value) ? value as DispatchBag : null;
+        BagMode = purpose == "bag" && bag != null; UpdateCount();
+    }
+    private bool CanSubmit() => TrackingRules.IsValid(ManualValue);
+    [RelayCommand(CanExecute = nameof(CanSubmit), AllowConcurrentExecutions = false)]
+    private Task Submit() => Accept(ManualValue, false);
+    public async Task Accept(string raw, bool fromCamera)
+    {
+        if (IsBusy) return;
+        DecodedValue = raw; CanCreate = false;
+        var number = TrackingRules.Normalize(raw);
+        if (!TrackingRules.IsValid(number))
+        {
+            Status = fromCamera ? "Decoded successfully — not an ApexPost tracking number." : "Enter APX- and eight digits.";
+            Feedback(false); return;
+        }
+        if (purpose == "intake")
+        {
+            Feedback(true); await Shell.Current.GoToAsync("..", new ShellNavigationQueryParameters { ["scannedValue"] = number }); return;
+        }
+        await Run(async () =>
+        {
+            if (bag != null)
+            {
+                if (bag.Items.Any(x => x.TrackingNumber == number)) { bag.DuplicatesRejected++; Status = "Duplicate rejected: " + number; Feedback(false); return; }
+                if (bag.Items.Count >= bag.Limit) { Status = "Bag full. Return and close the bag."; Feedback(false); return; }
+            }
+            ShipmentV2 row;
+            try { row = await Data.Get(number); }
+            catch (ApiException ex) when (ex.StatusCode == 404)
+            {
+                if (bag != null) { bag.UnknownRejected++; Status = "Unknown shipment rejected: " + number; Feedback(false); }
+                else { Status = "Shipment not found. Create it?"; CanCreate = true; Feedback(false); }
+                return;
+            }
+            if (bag != null)
+            {
+                bag.Items.Add(new(row.TrackingNumber,row.Recipient.City,row.WeightKg)); UpdateCount();
+                Status = "Accepted: " + number; Feedback(true); return;
+            }
+            Feedback(true);
+            await Shell.Current.GoToAsync(Routes.WithTracking("../shipment-details", number));
+        }, false);
+    }
+    [RelayCommand] private Task Create() => CanCreate ? Shell.Current.GoToAsync(Routes.WithTracking("../shipment-create", TrackingRules.Normalize(DecodedValue))) : Task.CompletedTask;
+    [RelayCommand] private Task Done() => Shell.Current.GoToAsync("..", new ShellNavigationQueryParameters { ["scannedValue"] = DecodedValue });
+    [RelayCommand] private void Torch() { if (CameraEnabled) TorchOn = !TorchOn; }
+    private void UpdateCount() { if (bag != null) BagCount = $"{bag.Items.Count} of {bag.Limit}"; }
+    private void Feedback(bool good)
+    {
+        FeedbackColor = good ? Colors.SeaGreen : Colors.IndianRed;
+#if ANDROID
+        try { Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(good ? 80 : 220)); } catch (FeatureNotSupportedException) { }
+#endif
+    }
+}
+
+public sealed partial class IntakeModel(IShipmentDataService service) : Screen(service), IQueryAttributable
+{
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string trackingNumber = "";
+    public string[] Conditions { get; } = ["Good","Damaged","Wet","Opened"];
+    public string[] Accuracies { get; } = ["Medium","High"];
+    [ObservableProperty] private string condition = "Good";
+    [ObservableProperty] private string notes = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string photoPath = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private GpsFix? fix;
+    [ObservableProperty] private string accuracy = "High";
+    [ObservableProperty] private bool reducePhoto = true;
+    [ObservableProperty] private string photoSizes = "No photo captured";
+    [ObservableProperty] private string locationStatus = "No location captured";
+    public string PhotoButton => DeviceInfo.Platform == DevicePlatform.WinUI ? "Pick photo (Windows fallback)" : "Take / retake photo";
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        TrackingNumber = Routes.Read(query,"trackingNumber",TrackingNumber);
+        var scanned = Routes.Read(query,"scannedValue");
+        if (scanned.Length > 0) Message = scanned == TrackingNumber ? "Shipment confirmed." : "Scanned value does not match this shipment.";
+    }
+    [RelayCommand] private Task Photo() => Run(async () =>
+    {
+        var result = await ParcelCamera.Capture(ReducePhoto);
+        if (result is null) return;
+        ParcelCamera.Remove(PhotoPath); PhotoPath = result.Path;
+        PhotoSizes = $"Original: {result.OriginalBytes:N0} bytes · Stored: {result.StoredBytes:N0} bytes";
+    },false);
+    [RelayCommand] private Task RemovePhoto() => Run(() => { ParcelCamera.Remove(PhotoPath); PhotoPath=""; PhotoSizes="No photo captured"; return Task.CompletedTask; });
+    [RelayCommand(AllowConcurrentExecutions = false, IncludeCancelCommand = true)]
+    private Task Locate(CancellationToken ct) => Run(async () =>
+    {
+        Fix = null; LocationStatus = "Getting current fix...";
+        try { Fix = await DeviceLocation.Get(Accuracy,ct); LocationStatus = $"Fix in {Fix.ElapsedMs:N0} ms"; }
+        finally { if (Fix is null) LocationStatus = "No current location captured"; }
+    },false);
+    [RelayCommand] private Task Discard() => Run(async () =>
+    {
+        if (!await Shell.Current.DisplayAlertAsync("Discard intake?","Unsaved photo will be removed.","Discard","Keep editing")) return;
+        ParcelCamera.Remove(PhotoPath); PhotoPath=""; await Shell.Current.GoToAsync("..");
+    },false);
+    [RelayCommand] private Task VerifyScan() => Shell.Current.GoToAsync("scanner?purpose=intake");
+    private bool CanSave() => TrackingRules.IsValid(TrackingNumber) && !string.IsNullOrEmpty(PhotoPath) && (Fix != null || DeviceInfo.Platform == DevicePlatform.WinUI);
+    [RelayCommand(CanExecute = nameof(CanSave), AllowConcurrentExecutions = false)]
+    private Task Save() => Run(async () =>
+    {
+        await IntakeStore.Add(new(TrackingNumber,Condition,Notes,PhotoPath,DateTimeOffset.Now,Fix));
+        PhotoPath=""; await Shell.Current.GoToAsync("..");
+    },false);
+}
+public sealed partial class BagModel(IShipmentDataService service) : Screen(service), IQueryAttributable
+{
+    public DispatchBag Bag { get; private set; } = new();
+    public ObservableCollection<BagGroup> Groups { get; } = [];
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CloseCommand))] private int count;
+    [ObservableProperty] private int limit;
+    [ObservableProperty] private string rejected = "";
+    public void ApplyQueryAttributes(IDictionary<string,object> query) => Refresh();
+    protected override Task LoadCore() { Refresh(); return Task.CompletedTask; }
+    private void Refresh()
+    {
+        Groups.Clear(); foreach (var group in Bag.Items.GroupBy(x => x.City).OrderBy(x => x.Key)) Groups.Add(new(group.Key,group));
+        Count=Bag.Items.Count; Limit=Bag.Limit; Rejected=$"Duplicates: {Bag.DuplicatesRejected} · Unknown: {Bag.UnknownRejected}";
+    }
+    [RelayCommand] private Task Scan() => Shell.Current.GoToAsync("scanner?purpose=bag",new ShellNavigationQueryParameters { ["bag"]=Bag });
+    private bool HasItems() => Count>0;
+    [RelayCommand(CanExecute = nameof(HasItems), AllowConcurrentExecutions = false)]
+    private Task Close() { Bag.EndedAt=DateTimeOffset.Now; return Shell.Current.GoToAsync("../bag-summary",new ShellNavigationQueryParameters { ["bag"]=Bag }); }
+}
+public sealed partial class BagSummaryModel(IShipmentDataService service) : Screen(service), IQueryAttributable
+{
+    [ObservableProperty] private DispatchBag? bag;
+    [ObservableProperty] private string summary = "";
+    public void ApplyQueryAttributes(IDictionary<string,object> query)
+    {
+        if (query.TryGetValue("bag",out var obj) && obj is DispatchBag value)
+        { Bag=value; Summary=$"{value.Items.Count} shipments · {value.DuplicatesRejected} duplicates · {value.UnknownRejected} unknown"; }
+    }
+    [RelayCommand] private Task Finish() => Shell.Current.GoToAsync("//dashboard");
+}
+public sealed partial class LabelModel(IShipmentDataService service) : Screen(service), IQueryAttributable
+{
+    [ObservableProperty] private ShipmentV2? row;
+    [ObservableProperty] private string trackingNumber = "";
+    public void ApplyQueryAttributes(IDictionary<string,object> query) => TrackingNumber=Routes.Read(query,"trackingNumber",TrackingNumber);
+    protected override async Task LoadCore() { if (TrackingRules.IsValid(TrackingNumber)) Row=await Data.Get(TrackingNumber); }
+}
+public sealed partial class BranchFinderModel(IShipmentDataService service) : Screen(service)
+{
+    public ObservableCollection<BranchDistance> Branches { get; } = [];
+    public string[] Accuracies { get; } = ["Medium","High"];
+    [ObservableProperty] private string accuracy = "High";
+    [ObservableProperty] private GpsFix? fix;
+    [ObservableProperty] private string locationStatus = "Find branches using your current location.";
+    [ObservableProperty] private BranchDistance? selected;
+    partial void OnSelectedChanged(BranchDistance? value)
+    {
+        if (value is null) return;
+        _ = Shell.Current.DisplayAlertAsync(value.Branch.Name,$"{value.Branch.City}\n{value.Branch.Latitude:F6}, {value.Branch.Longitude:F6}\n{value.Metres/1000:F2} km","OK");
+        Selected=null;
+    }
+    [RelayCommand(AllowConcurrentExecutions = false, IncludeCancelCommand = true)]
+    private Task Locate(CancellationToken ct) => Run(async () =>
+    {
+        Fix=null; Branches.Clear();
+        Fix=await DeviceLocation.Get(Accuracy,ct);
+        LocationStatus=$"Fix in {Fix.ElapsedMs:N0} ms · Accuracy {Fix.Accuracy:F0} m";
+        using var stream=await FileSystem.OpenAppPackageFileAsync("branches.json");
+        var branches=await JsonSerializer.DeserializeAsync<List<BranchLocation>>(stream,cancellationToken:ct) ?? [];
+        var current=new Location(Fix.Latitude,Fix.Longitude);
+        foreach(var row in branches.Select(b=>new BranchDistance(b,Location.CalculateDistance(current,new Location(b.Latitude,b.Longitude),DistanceUnits.Kilometers)*1000)).OrderBy(x=>x.Metres)) Branches.Add(row);
+    },false);
+}

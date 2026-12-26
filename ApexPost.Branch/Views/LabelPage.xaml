@@ -1,0 +1,19 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls" x:Class="ApexPost.Branch.LabelPage" x:DataType="local:LabelModel" x:Name="Root" Title="Shipment label">
+<ContentPage.Behaviors><toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding Model.LoadCommand, Source={x:Reference Root}, x:DataType=local:LabelPage}"/></ContentPage.Behaviors>
+<ScrollView><VerticalStackLayout Spacing="12" MaximumWidthRequest="760">
+<local:Feedback/>
+<Border BackgroundColor="White" Padding="20" MaximumWidthRequest="430" IsVisible="{Binding Row, Converter={StaticResource NotNull}}">
+ <VerticalStackLayout Spacing="9">
+  <Label Text="APEXPOST LOGISTICS" FontSize="22" FontAttributes="Bold" TextColor="Black"/>
+  <Label Text="{Binding TrackingNumber}" FontSize="18" TextColor="Black" FontAttributes="Bold"/>
+  <Label Text="{Binding Row.Recipient.City, StringFormat='Recipient city: {0}'}" TextColor="Black"/>
+  <Label Text="{Binding Row.WeightKg, StringFormat='Weight: {0:F2} kg'}" TextColor="Black"/>
+  <zxing:BarcodeGeneratorView Value="{Binding TrackingNumber}" Format="QrCode" ForegroundColor="Black" BackgroundColor="White" HeightRequest="180" WidthRequest="180" HorizontalOptions="Center" Margin="8"/>
+  <zxing:BarcodeGeneratorView Value="{Binding TrackingNumber}" Format="Code128" ForegroundColor="Black" BackgroundColor="White" HeightRequest="95" HorizontalOptions="Fill" Margin="8"/>
+  <Label Text="{Binding TrackingNumber}" TextColor="Black" HorizontalTextAlignment="Center"/>
+ </VerticalStackLayout>
+</Border>
+<Label Text="Display this label on another device or capture and print the label for scanning." TextColor="{DynamicResource Muted}"/>
+<Button Text="Back" Command="{Binding BackCommand}"/>
+</VerticalStackLayout></ScrollView>
+</ContentPage>

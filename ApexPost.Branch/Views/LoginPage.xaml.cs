@@ -1,10 +1,6 @@
 namespace ApexPost.Branch;
-
 public partial class LoginPage : ContentPage
 {
-    public LoginPage(LoginModel model)
-    {
-        InitializeComponent();
-        BindingContext = model;
-    }
+    public LoginPage() : this("") {}
+    public LoginPage(string note) { InitializeComponent(); BindingContext = new LoginModel(App.Service,note); }
 }

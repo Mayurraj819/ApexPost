@@ -1,112 +1,82 @@
+using System.Globalization;
 namespace ApexPost.Branch;
-
-public sealed class FormModel : Screen
+public sealed partial class FormModel(IShipmentDataService service) : Screen(service), IQueryAttributable
 {
-    public bool Editing { get; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Creating)), NotifyPropertyChangedFor(nameof(Heading))]
+    private bool editing;
     public bool Creating => !Editing;
     public string Heading => Editing ? "Edit shipment" : "New shipment";
     public DeliveryStatus[] Statuses { get; } = Enum.GetValues<DeliveryStatus>();
-    public DeliveryStatus Status { get; set; }
-    private readonly DeliveryStatus original;
-    public AsyncRelayCommand Save { get; }
-    public AsyncRelayCommand Cancel { get; }
-    public AsyncRelayCommand Delete { get; }
-    public AsyncRelayCommand Change { get; }
+    [ObservableProperty] private DeliveryStatus status;
+    private DeliveryStatus original;
+    private bool loaded;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string trackingNumber = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string recipientName = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string recipientPhone = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string address = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string city = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SaveCommand))] private string weightKg = "";
+    [ObservableProperty] private string trackingNumberError = "";
+    [ObservableProperty] private string recipientNameError = "";
+    [ObservableProperty] private string recipientPhoneError = "";
+    [ObservableProperty] private string addressError = "";
+    [ObservableProperty] private string cityError = "";
+    [ObservableProperty] private string weightKgError = "";
 
-    private string _TrackingNumber = "";
-    public string TrackingNumber { get => _TrackingNumber; set { SetProperty(ref _TrackingNumber, value); Recheck(); } }
-    public string TrackingNumberError { get; private set; } = "";
-    private string _RecipientName = "";
-    public string RecipientName { get => _RecipientName; set { SetProperty(ref _RecipientName, value); Recheck(); } }
-    public string RecipientNameError { get; private set; } = "";
-    private string _RecipientPhone = "";
-    public string RecipientPhone { get => _RecipientPhone; set { SetProperty(ref _RecipientPhone, value); Recheck(); } }
-    public string RecipientPhoneError { get; private set; } = "";
-    private string _Address = "";
-    public string Address { get => _Address; set { SetProperty(ref _Address, value); Recheck(); } }
-    public string AddressError { get; private set; } = "";
-    private string _City = "";
-    public string City { get => _City; set { SetProperty(ref _City, value); Recheck(); } }
-    public string CityError { get; private set; } = "";
-    private string _WeightKg = "";
-    public string WeightKg { get => _WeightKg; set { SetProperty(ref _WeightKg, value); Recheck(); } }
-    public string WeightKgError { get; private set; } = "";
-
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        Editing = Routes.Read(query, "edit", "false") == "true";
+        TrackingNumber = Routes.Read(query, "trackingNumber", TrackingNumber);
+    }
+    protected override async Task LoadCore()
+    {
+        if (!Editing || loaded) return;
+        var row = await Data.Get(TrackingNumber);
+        RecipientName = row.Recipient.Name; RecipientPhone = row.Recipient.Phone;
+        Address = row.Recipient.Address; City = row.Recipient.City; WeightKg = row.WeightKg.ToString(CultureInfo.CurrentCulture);
+        original = Status = row.Status; loaded = true;
+    }
     protected override void Validation(string field, string value)
     {
-        switch (field.ToLowerInvariant())
+        switch(field.ToLowerInvariant())
         {
-            case "trackingnumber": TrackingNumberError = value; Notify(nameof(TrackingNumberError)); break;
-            case "recipientname": RecipientNameError = value; Notify(nameof(RecipientNameError)); break;
-            case "recipientphone": RecipientPhoneError = value; Notify(nameof(RecipientPhoneError)); break;
-            case "address": AddressError = value; Notify(nameof(AddressError)); break;
-            case "city": CityError = value; Notify(nameof(CityError)); break;
-            case "weightkg": WeightKgError = value; Notify(nameof(WeightKgError)); break;
-            default: base.Validation(field, value); break;
+            case "trackingnumber": TrackingNumberError=value; break;
+            case "recipientname": RecipientNameError=value; break;
+            case "recipientphone": RecipientPhoneError=value; break;
+            case "address": AddressError=value; break;
+            case "city": CityError=value; break;
+            case "weightkg": WeightKgError=value; break;
+            default: base.Validation(field,value); break;
         }
     }
-
-    private void ResetErrors()
+    private bool CanSave() => TrackingRules.IsValid(TrackingNumber) &&
+        !new[]{ RecipientName, RecipientPhone, Address, City, WeightKg }.Any(string.IsNullOrWhiteSpace);
+    [RelayCommand(CanExecute = nameof(CanSave), AllowConcurrentExecutions = false)]
+    private Task Save() => Run(async () =>
     {
         TrackingNumberError = RecipientNameError = RecipientPhoneError = AddressError = CityError = WeightKgError = "";
-        Notify(string.Empty);
-    }
-
-    public FormModel(IShipmentDataService service, ShipmentV2? row = null) : base(service)
+        if (!double.TryParse(WeightKg, NumberStyles.Float, CultureInfo.CurrentCulture, out var weight) || !double.IsFinite(weight) || weight < .1 || weight > 70)
+        { WeightKgError = "Enter weight between 0.1 and 70 kg."; return; }
+        await Data.Save(new() { TrackingNumber=TrackingNumber.Trim(), RecipientName=RecipientName.Trim(),
+            RecipientPhone=RecipientPhone.Trim(), Address=Address.Trim(), City=City.Trim(), WeightKg=weight }, Editing);
+        await Finish();
+    }, false);
+    [RelayCommand] private Task Cancel() => Editing || Shell.Current.Navigation.NavigationStack.Count > 1 ? Shell.Current.GoToAsync("..") : Finish();
+    [RelayCommand] private Task Delete() => Run(async () =>
     {
-        Editing = row != null;
-        if (row != null)
-        {
-            TrackingNumber = row.TrackingNumber;
-            RecipientName = row.Recipient.Name;
-            RecipientPhone = row.Recipient.Phone;
-            Address = row.Recipient.Address;
-            City = row.Recipient.City;
-            WeightKg = row.WeightKg.ToString();
-            original = Status = row.Status;
-        }
-        Save = CommandFor(async _ =>
-        {
-            ResetErrors();
-            if (!double.TryParse(WeightKg, System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.CurrentCulture, out var weight) || !double.IsFinite(weight))
-            {
-                Validation(nameof(WeightKg), "Enter a numeric weight.");
-                return;
-            }
-            await Data.Save(new() { TrackingNumber = TrackingNumber.Trim(), RecipientName = RecipientName.Trim(),
-                RecipientPhone = RecipientPhone.Trim(), Address = Address.Trim(), City = City.Trim(), WeightKg = weight }, Editing);
-            await Finish();
-        }, () => !new[] { TrackingNumber, RecipientName, RecipientPhone, Address, City, WeightKg }.Any(string.IsNullOrWhiteSpace));
-
-        Cancel = CommandFor(async _ =>
-        {
-            if (Editing) await Shell.Current.Navigation.PopAsync();
-            else await Finish();
-        });
-        Delete = CommandFor(async _ =>
-        {
-            if (!await Shell.Current.DisplayAlertAsync("Delete shipment?", TrackingNumber, "Delete", "Keep")) return;
-            await Data.Delete(TrackingNumber);
-            await Finish();
-        }, () => Editing);
-        Change = CommandFor(async _ =>
-        {
-            if (Status == original) { Message = "Choose a different status."; return; }
-            if (!await Shell.Current.DisplayAlertAsync("Update status only?", "Unsaved field changes will be discarded.", "Update", "Cancel")) return;
-            await Data.Change(TrackingNumber, Status);
-            await Finish();
-        }, () => Editing);
-    }
-
-    private async Task Finish()
+        if (!Editing || !await Shell.Current.DisplayAlertAsync("Delete shipment?", TrackingNumber, "Delete", "Keep")) return;
+        await Data.Delete(TrackingNumber); await Shell.Current.GoToAsync("//shipments");
+    }, false);
+    [RelayCommand] private Task Change() => Run(async () =>
     {
-        if (Editing) await Shell.Current.Navigation.PopToRootAsync();
-        else
-        {
-            TrackingNumber = RecipientName = RecipientPhone = Address = City = WeightKg = "";
-            ResetErrors();
-            await Shell.Current.GoToAsync("//shipments");
-        }
+        if (!Editing || Status == original) { Message = "Choose a different status."; return; }
+        if (!await Shell.Current.DisplayAlertAsync("Update status only?", "Unsaved field changes will be discarded.", "Update", "Cancel")) return;
+        await Data.Change(TrackingNumber, Status); await Finish();
+    }, false);
+    private Task Finish()
+    {
+        if (Editing) return Shell.Current.GoToAsync("..");
+        TrackingNumber=RecipientName=RecipientPhone=Address=City=WeightKg="";
+        return Shell.Current.GoToAsync("//shipments");
     }
 }

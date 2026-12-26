@@ -1,109 +1,94 @@
 namespace ApexPost.Branch;
 
-public sealed class LoginModel : Screen
+public sealed partial class LoginModel : Screen
 {
-    private string user = "", password = "";
-    public string User { get => user; set { SetProperty(ref user, value); Recheck(); } }
-    public string Password { get => password; set { SetProperty(ref password, value); Recheck(); } }
-    public AsyncRelayCommand Submit { get; }
-    public LoginModel(IShipmentDataService service, string note) : base(service)
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] private string user = "";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SubmitCommand))] private string password = "";
+    public LoginModel(IShipmentDataService service, string note) : base(service) => Message = note;
+    private bool CanSubmit() => !string.IsNullOrWhiteSpace(User) && !string.IsNullOrWhiteSpace(Password) && Ready;
+    [RelayCommand(CanExecute = nameof(CanSubmit), AllowConcurrentExecutions = false)]
+    private Task Submit() => Run(async () =>
     {
-        Message = note;
-        Submit = CommandFor(async _ =>
-        {
-            var name = User.Trim();
-            var role = await Data.SignIn(name, Password);
-            Password = "";
-            App.Enter($"{name} · {role}");
-        }, () => !string.IsNullOrWhiteSpace(User) && !string.IsNullOrWhiteSpace(Password));
+        var name = User.Trim(); var role = await Data.SignIn(name, Password);
+        Password = ""; App.Enter($"{name} · {role}");
+    }, false);
+}
+
+public sealed partial class DashboardModel(IShipmentDataService service) : Screen(service)
+{
+    [ObservableProperty] private int total;
+    [ObservableProperty] private int transit;
+    [ObservableProperty] private int delivered;
+    [ObservableProperty] private int failed;
+    [RelayCommand] private Task Go(string route) => Shell.Current.GoToAsync(route is "new" or "shipments" ? "//" + route : route);
+    protected override async Task LoadCore()
+    {
+        var pages = await Task.WhenAll(Data.List(1, null, null), Data.List(1, DeliveryStatus.InTransit, null),
+            Data.List(1, DeliveryStatus.Delivered, null), Data.List(1, DeliveryStatus.Failed, null));
+        (Total, Transit, Delivered, Failed) = (pages[0].TotalCount, pages[1].TotalCount, pages[2].TotalCount, pages[3].TotalCount);
     }
 }
 
-public sealed class DashboardModel : Screen
-{
-    public int Total { get; private set; }
-    public int Transit { get; private set; }
-    public int Delivered { get; private set; }
-    public int Failed { get; private set; }
-    public AsyncRelayCommand Go { get; }
-    public DashboardModel(IShipmentDataService service) : base(service)
-    {
-        Go = CommandFor(route => Shell.Current.GoToAsync("//" + route));
-        Load = CommandFor(async _ =>
-        {
-            var pages = await Task.WhenAll(Data.List(1, null, null), Data.List(1, DeliveryStatus.InTransit, null),
-                Data.List(1, DeliveryStatus.Delivered, null), Data.List(1, DeliveryStatus.Failed, null));
-            (Total, Transit, Delivered, Failed) = (pages[0].TotalCount, pages[1].TotalCount, pages[2].TotalCount, pages[3].TotalCount);
-            Notify(string.Empty);
-        });
-    }
-}
-
-public sealed class ShipmentsModel : Screen
+public sealed partial class ShipmentsModel(IShipmentDataService service) : Screen(service)
 {
     public ObservableCollection<ShipmentV2> Items { get; } = [];
-    public string City { get; set; } = "";
-    public string Filter { get; private set; } = "All";
-    public int Number { get; private set; } = 1;
-    public string Summary { get; private set; } = "";
-    public AsyncRelayCommand Search { get; }
-    public AsyncRelayCommand Next { get; }
-    public AsyncRelayCommand Previous { get; }
-    public AsyncRelayCommand Open { get; }
-    public AsyncRelayCommand Create { get; }
+    [ObservableProperty] private string city = "";
+    [ObservableProperty] private string filter = "All";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(NextCommand)), NotifyCanExecuteChangedFor(nameof(PreviousCommand))]
+    private int number = 1;
+    [ObservableProperty] private string summary = "";
     private string? appliedCity;
     private int total;
-
-    public ShipmentsModel(IShipmentDataService service) : base(service)
-    {
-        Load = CommandFor(_ => Fetch(Number, Filter, appliedCity));
-        Search = CommandFor(p => Fetch(1, p as string ?? Filter, string.IsNullOrWhiteSpace(City) ? null : City.Trim()));
-        Next = CommandFor(_ => Fetch(Number + 1, Filter, appliedCity), () => Number * 10 < total);
-        Previous = CommandFor(_ => Fetch(Number - 1, Filter, appliedCity), () => Number > 1);
-        Open = CommandFor(p => Shell.Current.Navigation.PushAsync(new DetailsPage(new DetailsModel(Data, (ShipmentV2)p!))));
-        Create = CommandFor(_ => Shell.Current.GoToAsync("//new"));
-    }
-
+    protected override Task LoadCore() => Fetch(Number, Filter, appliedCity);
+    [RelayCommand] private Task Search(string? filter) => Run(() => Fetch(1, filter ?? Filter, string.IsNullOrWhiteSpace(City) ? null : City.Trim()));
+    private bool HasNext() => Number * 10 < total;
+    private bool HasPrevious() => Number > 1;
+    [RelayCommand(CanExecute = nameof(HasNext))] private Task Next() => Run(() => Fetch(Number + 1, Filter, appliedCity));
+    [RelayCommand(CanExecute = nameof(HasPrevious))] private Task Previous() => Run(() => Fetch(Number - 1, Filter, appliedCity));
+    [RelayCommand] private Task Open(ShipmentV2? row) => row is null ? Task.CompletedTask : Shell.Current.GoToAsync(Routes.WithTracking("shipment-details", row.TrackingNumber));
+    [RelayCommand] private Task Create() => Shell.Current.GoToAsync("//new");
     private async Task Fetch(int page, string filter, string? city)
     {
         var status = Enum.TryParse<DeliveryStatus>(filter, out var value) ? value : (DeliveryStatus?)null;
         var result = await Data.List(page, status, city);
-        if (page > 1 && result.Items.Count == 0)
-            result = await Data.List(1, status, city);
-        Items.Clear();
-        foreach (var row in result.Items) Items.Add(row);
+        if (page > 1 && result.Items.Count == 0) result = await Data.List(1, status, city);
+        Items.Clear(); foreach (var row in result.Items) Items.Add(row);
         (Number, Filter, appliedCity, total) = (result.Page, filter, city, result.TotalCount);
         Summary = $"{Filter} · {total} results · Page {Number}";
-        Notify(nameof(Summary));
+        NextCommand.NotifyCanExecuteChanged(); PreviousCommand.NotifyCanExecuteChanged();
     }
 }
 
-public sealed class DetailsModel : Screen
+public sealed partial class DetailsModel(IShipmentDataService service) : Screen(service), IQueryAttributable
 {
-    public ShipmentV2 Row { get; private set; }
+    [ObservableProperty] private ShipmentV2? row;
     public ObservableCollection<ScanResponse> Scans { get; } = [];
-    private bool history;
-    public bool History { get => history; private set => SetProperty(ref history, value); }
-    public RelayCommand Switch => new(p => History = p as string == "history");
-    public AsyncRelayCommand BackToShipments { get; }
-    public AsyncRelayCommand Edit { get; }
-    public DetailsModel(IShipmentDataService service, ShipmentV2 row) : base(service)
+    public ObservableCollection<IntakeRecord> Intakes { get; } = [];
+    [ObservableProperty] private bool history;
+    private string tracking = "";
+    public void ApplyQueryAttributes(IDictionary<string, object> query) => tracking = Routes.Read(query, "trackingNumber", tracking);
+    protected override async Task LoadCore()
     {
-        Row = row;
-        BackToShipments = CommandFor(async _ => { await Shell.Current.Navigation.PopAsync(); });
-        Load = CommandFor(async _ =>
-        {
-            Row = await Data.Get(row.TrackingNumber);
-            Notify(nameof(Row));
-            Scans.Clear();
-            foreach (var scan in await Data.Scans(row.TrackingNumber)) Scans.Add(scan);
-        });
-        Edit = CommandFor(_ => Shell.Current.Navigation.PushAsync(new FormPage(new FormModel(Data, Row))));
+        if (string.IsNullOrEmpty(tracking)) return;
+        Row = await Data.Get(tracking);
+        Scans.Clear(); foreach (var scan in await Data.Scans(tracking)) Scans.Add(scan);
+        Intakes.Clear(); foreach (var record in (await IntakeStore.Read()).Where(x => x.TrackingNumber == tracking).OrderByDescending(x => x.ReceivedAt)) Intakes.Add(record);
     }
+    [RelayCommand] private void Switch(string mode) => History = mode == "history";
+    [RelayCommand] private Task BackToShipments() => Shell.Current.GoToAsync("..");
+    [RelayCommand] private Task Edit() => Shell.Current.GoToAsync(Routes.WithTracking("shipment-edit", tracking) + "&edit=true");
+    [RelayCommand] private Task Intake() => Shell.Current.GoToAsync(Routes.WithTracking("intake", tracking));
+    [RelayCommand] private Task Label() => Shell.Current.GoToAsync(Routes.WithTracking("label", tracking));
 }
 
-public sealed class SettingsModel(IShipmentDataService service) : Screen(service)
+public sealed partial class SettingsModel : Screen
 {
-    public bool Dark { get => App.Dark; set { App.Theme(value); Notify(); } }
-    public RelayCommand SignOut => new(_ => App.LogOut(""));
+    public string[] Themes { get; } = ["System", "Light", "Dark"];
+    [ObservableProperty] private string theme = App.ThemeMode;
+    [ObservableProperty] private int bagLimit = Preferences.Default.Get("bag-limit", 20);
+    public int[] Limits { get; } = [5, 10, 20, 30, 50, 100];
+    public SettingsModel(IShipmentDataService service) : base(service) { }
+    partial void OnThemeChanged(string value) => App.Theme(value);
+    partial void OnBagLimitChanged(int value) => Preferences.Default.Set("bag-limit", value);
+    [RelayCommand] private void SignOut() => App.LogOut("");
 }

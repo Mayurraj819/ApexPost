@@ -1,0 +1,17 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls" x:Class="ApexPost.Branch.IntakePage" x:DataType="local:IntakeModel" x:Name="Root" Title="Counter intake">
+
+<ScrollView><VerticalStackLayout Spacing="12" MaximumWidthRequest="760">
+<Label Text="{Binding TrackingNumber}" Style="{StaticResource Heading}"/>
+<Label Text="Parcel photo" FontAttributes="Bold"/>
+<Image HeightRequest="200" Source="{Binding PhotoPath, Converter={StaticResource PhotoPath}}" Aspect="AspectFit"/>
+<Label Text="{Binding PhotoSizes}"/>
+<HorizontalStackLayout Spacing="8"><Label Text="Reduce size (Android)" VerticalOptions="Center"/><Switch IsToggled="{Binding ReducePhoto, Mode=TwoWay}"/></HorizontalStackLayout>
+<Grid ColumnDefinitions="*,*" ColumnSpacing="8"><Button Text="{Binding PhotoButton}" Command="{Binding PhotoCommand}"/><Button Grid.Column="1" Text="Remove photo" Command="{Binding RemovePhotoCommand}" Style="{StaticResource Secondary}"/></Grid>
+<Label Text="Condition" FontAttributes="Bold"/><Picker ItemsSource="{Binding Conditions}" SelectedItem="{Binding Condition, Mode=TwoWay}"/>
+<Label Text="Notes (optional)"/><local:IntakeNotesEditor Text="{Binding Notes, Mode=TwoWay}" MaxLength="500" AutoSize="TextChanges"/>
+<Button Text="Verify with scanner" Command="{Binding VerifyScanCommand}" Style="{StaticResource Secondary}"/>
+<Label Text="GPS accuracy" FontAttributes="Bold"/><Picker ItemsSource="{Binding Accuracies}" SelectedItem="{Binding Accuracy, Mode=TwoWay}"/>
+<Grid ColumnDefinitions="*,*" ColumnSpacing="8"><Button Text="Mark received here" Command="{Binding LocateCommand}"/><Button Grid.Column="1" Text="Cancel GPS" Command="{Binding LocateCancelCommand}" Style="{StaticResource Secondary}"/></Grid>
+<Border><VerticalStackLayout><Label Text="{Binding LocationStatus}"/><Label Text="{Binding Fix, Converter={StaticResource Coordinates}}"/><Label Text="{Binding Fix.Accuracy, StringFormat='Accuracy: {0:F1} m'}"/><Label Text="{Binding Fix.Timestamp, StringFormat='Fix: {0:dd MMM yyyy HH:mm:ss zzz}'}"/></VerticalStackLayout></Border>
+<local:Feedback/><Button Text="Open settings" Command="{Binding OpenSettingsCommand}" Style="{StaticResource Secondary}"/><Button Text="Save local intake" Command="{Binding SaveCommand}"/><Button Text="Discard draft" Command="{Binding DiscardCommand}" Style="{StaticResource Secondary}"/></VerticalStackLayout></ScrollView>
+</ContentPage>

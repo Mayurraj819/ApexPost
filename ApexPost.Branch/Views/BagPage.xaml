@@ -1,0 +1,15 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls" x:Class="ApexPost.Branch.BagPage" x:DataType="local:BagModel" x:Name="Root" Title="Dispatch bag">
+<ContentPage.Behaviors><toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding Model.LoadCommand, Source={x:Reference Root}, x:DataType=local:BagPage}"/></ContentPage.Behaviors>
+
+<Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="10">
+  <Label Text="Dispatch bag" Style="{StaticResource Heading}"/>
+  <Grid Grid.Row="1" ColumnDefinitions="*,*"><Label Text="{Binding Count, StringFormat='Scanned: {0}'}"/><Label Grid.Column="1" Text="{Binding Limit, StringFormat='Bag limit: {0}'}"/></Grid>
+  <Label Grid.Row="2" Text="{Binding Rejected}"/>
+  <CollectionView Grid.Row="3" ItemsSource="{Binding Groups}" IsGrouped="True" EmptyView="Bag is empty. Scan a shipment to begin.">
+    <CollectionView.GroupHeaderTemplate><DataTemplate x:DataType="local:BagGroup"><Label Text="{Binding Title}" FontAttributes="Bold"/></DataTemplate></CollectionView.GroupHeaderTemplate>
+    <CollectionView.ItemTemplate><DataTemplate x:DataType="local:DispatchBagItem"><Border Margin="0,3"><VerticalStackLayout><Label Text="{Binding TrackingNumber}" FontAttributes="Bold"/><Label Text="{Binding WeightKg, StringFormat='{0:F2} kg'}"/></VerticalStackLayout></Border></DataTemplate></CollectionView.ItemTemplate>
+  </CollectionView>
+  <local:Feedback Grid.Row="4"/>
+  <Grid Grid.Row="5" ColumnDefinitions="*,*" ColumnSpacing="8"><Button Text="Scan batch" Command="{Binding ScanCommand}"/><Button Grid.Column="1" Text="Close bag" Command="{Binding CloseCommand}"/></Grid>
+</Grid>
+</ContentPage>

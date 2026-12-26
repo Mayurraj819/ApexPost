@@ -1,14 +1,14 @@
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.DetailsPage" Title="Details" x:Name="Root">
-    <ContentPage.Behaviors><local:LoadOnShow/></ContentPage.Behaviors>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" x:DataType="local:DetailsModel" x:Class="ApexPost.Branch.DetailsPage" Title="Details" x:Name="Root">
+    <ContentPage.Behaviors><toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding Model.LoadCommand, Source={x:Reference Root}, x:DataType=local:DetailsPage}"/></ContentPage.Behaviors>
     <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" MaximumWidthRequest="760">
         <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" RowSpacing="8" ColumnSpacing="8">
             <Button Grid.ColumnSpan="2" Text="← Back to shipments" HorizontalOptions="Start"
-                    Command="{Binding BackToShipments}" Style="{StaticResource Secondary}"/>
-            <Button Grid.Row="1" Text="Overview" Command="{Binding Switch}" CommandParameter="overview"/>
-            <Button Grid.Row="1" Grid.Column="1" Text="Scan history" Command="{Binding Switch}" CommandParameter="history"/>
+                    Command="{Binding BackToShipmentsCommand}" Style="{StaticResource Secondary}"/>
+            <Button Grid.Row="1" Text="Overview" Command="{Binding SwitchCommand}" CommandParameter="overview"/>
+            <Button Grid.Row="1" Grid.Column="1" Text="Scan history" Command="{Binding SwitchCommand}" CommandParameter="history"/>
         </Grid>
         <local:Feedback Grid.Row="1"/>
-        <ContentView Grid.Row="2">
+        <ContentView Grid.Row="2" x:DataType="local:DetailsModel">
             <ContentView.Style>
                 <Style TargetType="ContentView">
                     <Setter Property="Content"><Setter.Value><local:Overview/></Setter.Value></Setter>
@@ -20,9 +20,9 @@
                 </DataTrigger>
             </ContentView.Triggers>
         </ContentView>
-        <HorizontalStackLayout Grid.Row="3" HorizontalOptions="Center" Spacing="10">
-            <Button Text="Refresh" Command="{Binding Load}" Style="{StaticResource Secondary}"/>
-            <Button Text="Edit shipment" Command="{Binding Edit}"/>
-        </HorizontalStackLayout>
+        <FlexLayout Grid.Row="3" Wrap="Wrap" JustifyContent="Center">
+            <Button Text="Refresh" Command="{Binding LoadCommand}" Style="{StaticResource Secondary}"/>
+            <Button Text="Edit shipment" Command="{Binding EditCommand}"/><Button Text="Receive at counter" Command="{Binding IntakeCommand}"/><Button Text="Label" Command="{Binding LabelCommand}"/>
+        </FlexLayout>
     </Grid>
 </ContentPage>
