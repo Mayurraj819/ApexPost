@@ -36,7 +36,11 @@ public sealed class TrackingNumberBehavior : Behavior<Entry>
         if(entry.Text!=upper) entry.Text=upper;
         Validate(entry);
     }
-    private static void Validate(Entry entry) { entry.TextColor=TrackingRules.IsValid(entry.Text)?(Color)Application.Current!.Resources["Ink"]:Colors.IndianRed; }
+    private static void Validate(Entry entry)
+    {
+        if (TrackingRules.IsValid(entry.Text)) entry.SetDynamicResource(Entry.TextColorProperty,"Ink");
+        else entry.TextColor=Colors.IndianRed;
+    }
 }
 public sealed class NumericRangeBehavior : Behavior<Entry>
 {
@@ -44,7 +48,9 @@ public sealed class NumericRangeBehavior : Behavior<Entry>
     protected override void OnDetachingFrom(Entry entry) { entry.TextChanged-=Changed; base.OnDetachingFrom(entry); }
     private static void Changed(object? sender,TextChangedEventArgs e)
     {
-        if(sender is Entry entry) entry.TextColor=double.TryParse(entry.Text,out var v)&&v>=.1&&v<=70?(Color)Application.Current!.Resources["Ink"]:Colors.IndianRed;
+        if (sender is not Entry entry) return;
+        if (double.TryParse(entry.Text,out var v) && v>=.1 && v<=70) entry.SetDynamicResource(Entry.TextColorProperty,"Ink");
+        else entry.TextColor=Colors.IndianRed;
     }
 }
 public sealed class IntakeNotesEditor : Editor { }

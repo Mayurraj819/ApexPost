@@ -25,6 +25,7 @@ public sealed partial class CsvImportModel(IShipmentDataService service) : Scree
         if(file is null) return;
         if(!file.FileName.EndsWith(".csv",StringComparison.OrdinalIgnoreCase)) throw new DeviceOperationException("Choose a .csv file.");
         await using var stream=await file.OpenReadAsync();
+        if (stream.CanSeek && stream.Length > 2_000_000) throw new DeviceOperationException("CSV must be smaller than 2 MB.");
         rows=CsvOperations.Parse(stream); FileName=file.FileName;
         Groups.Clear();
         foreach(var group in rows.GroupBy(x=>x.Valid?"Valid rows":"Invalid rows").OrderByDescending(x=>x.Key)) Groups.Add(new(group.Key,group));
@@ -50,7 +51,7 @@ public sealed partial class CsvImportModel(IShipmentDataService service) : Scree
                 }
                 catch(ApiException ex) when(ex.StatusCode is 400 or 409)
                 {
-                    row.State=$"HTTP {ex.StatusCode}"; row.ReasonText=ex.StatusCode==409?"Existing tracking number (conflict).":"API validation failed: "+ex.Response; Failed++;
+                    row.State=$"HTTP {ex.StatusCode}"; row.ReasonText=ex.StatusCode==409?"Existing tracking number (conflict).":"API validation failed (HTTP 400)."; Failed++;
                 }
                 catch(OperationCanceledException)
                 {
