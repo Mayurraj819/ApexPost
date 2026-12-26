@@ -54,7 +54,8 @@ public static class ParcelCamera
         var file = await MediaPicker.Default.CapturePhotoAsync();
 #else
         // Windows fallback is an explicit file picker, not a claim of a camera capture.
-        var file = await MediaPicker.Default.PickPhotoAsync();
+        var photos = await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { SelectionLimit = 1 });
+        var file = photos.FirstOrDefault();
 #endif
         if (file is null) return null;
         var dir = Path.Combine(FileSystem.AppDataDirectory, "intake-photos"); Directory.CreateDirectory(dir);

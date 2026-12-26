@@ -36,12 +36,21 @@ public class RowGroup<T>(string title, IEnumerable<T> items) : ObservableCollect
 }
 public sealed class BagGroup(string title, IEnumerable<DispatchBagItem> rows) : RowGroup<DispatchBagItem>(title, rows) { }
 public sealed class CsvGroup(string title, IEnumerable<CsvRow> rows) : RowGroup<CsvRow>(title, rows) { }
-public sealed partial class CsvRow(int line, CreateShipmentRequest? shipment, string reason) : ObservableObject
+public sealed partial class CsvRow : ObservableObject
 {
-    public int Line { get; } = line;
-    public CreateShipmentRequest? Shipment { get; } = shipment;
+    public CsvRow(int line, CreateShipmentRequest? shipment, string reason)
+    {
+        Line = line;
+        Shipment = shipment;
+        Valid = string.IsNullOrEmpty(reason);
+        state = Valid ? "Ready" : "Invalid";
+        reasonText = reason;
+    }
+
+    public int Line { get; }
+    public CreateShipmentRequest? Shipment { get; }
     public string TrackingNumber => Shipment?.TrackingNumber ?? "(unreadable)";
-    public bool Valid => string.IsNullOrEmpty(reason);
-    [ObservableProperty] private string state = string.IsNullOrEmpty(reason) ? "Ready" : "Invalid";
-    [ObservableProperty] private string reasonText = reason;
+    public bool Valid { get; }
+    [ObservableProperty] private string state;
+    [ObservableProperty] private string reasonText;
 }

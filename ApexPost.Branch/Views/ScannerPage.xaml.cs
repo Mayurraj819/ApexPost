@@ -33,7 +33,7 @@ public partial class ScannerPage : ContentPage
     private async void StartClicked(object? sender,EventArgs e)=>await StartCamera();
     private async Task StartCamera()
     {
-        if(starting || Model.CameraEnabled) return;
+        if(!visible || starting || Model.CameraEnabled) return;
         starting=true;
         try
         {
