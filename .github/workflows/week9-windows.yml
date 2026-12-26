@@ -1,4 +1,4 @@
-name: Week 9 Windows MAUI build
+name: Week 9 Windows and Android MAUI builds
 on:
   push:
     branches: [week9-branch-ops]
@@ -25,10 +25,15 @@ jobs:
           dotnet --info
           dotnet build ApexPost.Branch/ApexPost.Branch.csproj -f net10.0-windows10.0.19041.0 --nologo 2>&1 | Tee-Object week9-windows-build.log
           exit $LASTEXITCODE
+      - name: Compile Android MAUI app
+        shell: pwsh
+        run: |
+          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -f net10.0-android --nologo 2>&1 | Tee-Object week9-android-build.log
+          exit $LASTEXITCODE
       - name: Preserve compiler log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: week9-windows-build-log
-          path: week9-windows-build.log
+          name: week9-maui-build-logs
+          path: week9-*-build.log
           if-no-files-found: ignore
