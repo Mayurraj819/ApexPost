@@ -1,0 +1,4 @@
+trackingNumber,recipientName,recipientPhone,address,city,weightKg
+APX-90000001,Existing fixture,9876543210,10 Demo Road,Pune,1.5
+APX-90000101,Windows sample,9876543211,12 Demo Road,Pune,2.5
+BAD-90000102,Invalid sample,9876543212,13 Demo Road,Pune,2

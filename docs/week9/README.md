@@ -5,13 +5,16 @@
 The [Windows label report](../../evidence/branch-label-windows.md) records the first-chance
 exception, the fix and two successful visits to the label from shipment details.
 The [QR](../../evidence/branch-label-QR_CODE.png) and [Code 128](../../evidence/branch-label-CODE_128.png)
-bitmaps both decoded to `APX-12345678`. UC4 still needs a phone scanning the laptop display.
+bitmaps both decoded to `APX-12345678`. The Realme also scanned both symbols from
+the laptop display. The [D1 and D3 readings](d1-d3-readings.md) include scan times
+and indoor and outdoor GPS measurements.
 The original [source audit](source-audit.txt) predates the Windows verification.
 
 Both MAUI targets compiled with zero warnings and errors after the manual scanner
-changes. All 22 tests in `ApexPost.UnitTests` passed. The SQL regression run reported
-failures. An isolated rerun of the catalog and stock test timed out opening its
-LocalDB test database before reaching the assertions.
+changes. All 22 tests in `ApexPost.UnitTests` passed. A later LocalDB regression
+run passed all 99 tests in `ApexPost.Tests` with zero failures or skips.
+See the [Windows verification](windows-verification.md) for the photo picker,
+GPS, and CSV import and export results.
 
 The Android Debug APK with embedded assemblies ran on the Realme 9 Pro
 (RMX3471, Android 14) against the local API over USB forwarding on port 5278.
@@ -28,17 +31,14 @@ The Android Debug APK with embedded assemblies ran on the Realme 9 Pro
 | UC7 report | The [empty report](uc7-android-dark-empty-report.png) displayed zero records and disabled export. After saving the intake, the report showed one parcel and Good: 1. The phone saved a 159-byte CSV and readback confirmed one record for `APX-12345678`, condition Good, populated GPS fields, reported accuracy 100 m and photo yes. The [export evidence](uc7-android-daily-export-redacted.csv) preserves the row with latitude and longitude redacted. |
 | Theme | [Settings](settings-android-dark.png) shows the selected Dark preference. The phone was returned to its original System theme and bag limit of 20 after testing. |
 
-## Checks to run for the screenshot submission
+## Remaining verification and submission checks
 
-| Flow | Check | Evidence still needed |
-| --- | --- | --- |
-| UC1 | Paste `apx-123456789` in manual entry. All nine digits must remain visible and lookup must stay disabled. Remove the final digit and submit. | Existing details, unknown number with prefilled form, trainer QR and camera timing |
-| UC2 | Verify a shipment, retake a photo, save and restart. | Photo sizes, condition, GPS, persisted local details and permission outcomes |
-| UC3 | Scan three distinct shipments, repeat one, then try an unknown number. Test capacity separately so it cannot mask the lookup. | Grouped bag, rejection counts, edited limit and timed summary |
-| UC4 | Display the shipment label and scan both symbols from another device. | Physical scan including the phone status bar |
-| UC5 | Preview the sample before creating anything. Follow the fixture instructions below. | Preview, progress, actual server responses and cancellation |
-| UC6 | Obtain a fresh location and open the nearest result. | Eight branches in ascending distance order and selected branch details |
-| UC7 | Compare the saved CSV with today's local intake records. | Summary, exported file and row count |
+| Item | Status |
+| --- | --- |
+| Android permissions | Camera denial and disabled device location verified. Repeated or permanent denial and recovery need separate evidence. |
+| UC6 screenshot | Sorted results and branch details verified. The original GPS screenshots contain precise coordinates and are kept outside the repository. |
+| Trainer QR | Capture the raw decoded value if the trainer provides a personal QR. |
+| Decisions | [D1–D8](DECISIONS.md) are complete. Video and handwritten decisions were waived by the trainer. |
 
 Keep the phone status bar visible when required. Exclude credentials, tokens and unrelated customer data from submissions.
 
@@ -76,7 +76,7 @@ one server conflict in a clean database; record actual outcome. Try cancel on a 
 run / fresh tracking numbers; already submitted requests may have committed.
 Do not claim an API 400 when local validation prevented the request.
 
-## Evidence to capture (Android light and dark)
+## Screenshot evidence reference (Android light and dark)
 - UC1 camera preview; existing shipment; unknown valid tracking and prefilled create;
   trainer QR raw decoded value (only when your trainer gives your personal code).
 - UC2 handwritten parcel label with name, date, ApexPost Week 9; photo, condition,

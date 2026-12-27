@@ -135,14 +135,16 @@ bag approaches its limit.
 
 The Windows scanner showed manual tracking when camera scanning was unavailable.
 On the laptop, both label bitmaps decoded to `APX-12345678`. The normal
-Label page opened twice without the original Windows exception. The Android
-GPS and daily CSV results are recorded separately. Windows photo picking,
-GPS and CSV pick/save did not receive the same end-to-end verification.
+Label page opened twice without the original Windows exception. The Windows
+photo picker stored the full 967-byte test image. A High location request
+returned a fix in 305 ms with 212 m reported accuracy. CSV import created one
+shipment, reported one 409 and excluded an invalid row. The daily export
+contained one intake row with GPS and photo present.
 [Windows label verification](../../evidence/branch-label-windows.md) ·
-[Platform design](../../WEEK9-DESIGN.md)
+[Windows photo, GPS and CSV results](windows-verification.md)
 
 **My choice.** Use Windows for manual tracking and for displaying both label
 formats. Offer photo picking when a camera is unavailable and show clear
 feedback when Windows cannot get a location fix. The desktop fallback keeps
-counter work moving but takes extra steps. I would run the photo, location
-and CSV checks on the same laptop before relying on those flows at a branch.
+counter work moving but takes extra steps. I would repeat the location check
+on a laptop with location disabled to verify the wording of that fallback.
