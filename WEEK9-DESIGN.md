@@ -69,9 +69,9 @@ platform-specific EditorHandler mapping; the Editor style uses OnPlatform height
 ## Use cases
 | UC | Device flow | Windows alternative / permission denial |
 | --- | --- | --- |
-| UC1 | Android permission on scanner entry; camera overlay, torch, manual number, raw decoded value and elapsed ms; 404 offers prefilled form | Do not instantiate unsupported camera scanner; show manual entry. Open settings on refusal |
+| UC1 | Android permission on scanner entry; camera overlay, torch, manual number, raw decoded value and elapsed ms; 404 offers prefilled form | Do not instantiate unsupported live camera scanner; pick a QR/Code 128 image (native Windows bitmap decoding with ZXing) or enter tracking manually. Open settings on Android refusal |
 | UC2 | Camera permission at capture; retake/remove draft photo; Android resize option with original/stored byte counts; GPS permission at button, Medium/High and 20s timeout | pick existing image instead of camera; attempt location only when requested, show unavailable/denied message |
-| UC3 | Same scanner, continuous API lookup, feedback, grouped list, limit from preferences; duplicates and unknowns rejected | Manual number works; Android vibration only |
+| UC3 | Same scanner, continuous API lookup, feedback, grouped list, limit from preferences; duplicates and unknowns rejected | Manual number and selected barcode image work; Android vibration only |
 | UC4 | Generate both QR and Code128 in high contrast with city, tracking, weight | generation available on Android/Windows; display/capture label for print, no printer SDK |
 | UC5 | FilePicker Android MIME / WinUI extension filters; strict header, quoted CSV, bounded row count, grouped preview; API errors on row; cancellable serial requests | same import workflow, no runtime camera/GPS permission |
 | UC6 | bundled fictional 8-branch coordinates; current GPS; calculate straight-line distances and sort | attempt location and handle disabled/unsupported, no fabricated fallback position |
@@ -112,3 +112,7 @@ query the API before retry. No automatic retry of uncertain write requests.
 - Printer-ready high-contrast label is displayed; OS print integration is not implemented.
 - Android/Windows MAUI runtime builds and live endpoint behavior must still be verified on
 the development machine; source inspection is not a successful device test.
+
+## Windows still-image scanning enhancement
+
+The Windows scanner accepts PNG, JPG, JPEG and BMP files chosen with FilePicker. It uses Windows bitmap decoding to read BGRA pixels and the existing ZXing decoder for QR and Code 128, then reuses ScannerModel.Accept for lookup, unknown-shipment creation and bag duplicate/limit checks. No live webcam support or new package is claimed. The image is not stored by the app. A file limit of 25 MB and pixel limit of 24 MP bound decoding memory; corrupt or unreadable images show a message and manual entry remains available. Device validation of this enhancement is separate from the prior manual-entry and label evidence.

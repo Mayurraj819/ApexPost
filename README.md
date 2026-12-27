@@ -320,7 +320,7 @@ Use .NET 10 Android and Windows workloads. See [Week 9 design](WEEK9-DESIGN.md)
 and [device setup, CSV fixture, and evidence checklist](docs/week9/README.md).
 The Branch app retains account login and V2 typed client. Use the existing API profile
 and development account setup; Android physical device uses USB port reverse in DEBUG.
-Windows manual scan and image-pick fallbacks are provided; barcode generation and
+Windows manual tracking and QR/Code 128 image decoding (Scan → Pick barcode image) are provided; parcel photo picking, barcode generation and
 CSV pick/save are supported, and GPS depends on actual device capability and settings.
 
 Allowed new packages: CommunityToolkit.Mvvm, CommunityToolkit.Maui,

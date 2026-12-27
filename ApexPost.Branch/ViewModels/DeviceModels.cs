@@ -13,7 +13,8 @@ public sealed partial class ScannerModel(IShipmentDataService service) : Screen(
     [ObservableProperty] public partial string BagCount { get; set; } = "";
     [ObservableProperty] public partial bool CameraEnabled { get; set; }
     [ObservableProperty] public partial bool TorchOn { get; set; }
-    [ObservableProperty] public partial long DecodeMs { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasDecodeTime))] public partial long DecodeMs { get; set; }
+    public bool HasDecodeTime => DecodeMs > 0;
     private DispatchBag? bag;
     private string purpose = "find";
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -25,14 +26,64 @@ public sealed partial class ScannerModel(IShipmentDataService service) : Screen(
     private bool CanSubmit() => TrackingRules.IsValid(ManualValue);
     [RelayCommand(CanExecute = nameof(CanSubmit), AllowConcurrentExecutions = false)]
     private Task Submit() => Accept(ManualValue, false);
-    public async Task Accept(string raw, bool fromCamera)
+
+    // The Windows camera reader is unsupported by ZXing MAUI, but still-image
+    // decoding uses the same ZXing engine and the same Accept flow as Android.
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task PickImage()
+    {
+#if WINDOWS
+        if (IsBusy) return;
+        string? decoded = null;
+        await Run(async () =>
+        {
+            var file = await FilePicker.Default.PickAsync(new PickOptions
+            {
+                PickerTitle = "Select a photo or screenshot of a barcode",
+                FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+                {
+                    [DevicePlatform.WinUI] = [".png", ".jpg", ".jpeg", ".bmp"]
+                })
+            });
+            if (file is null) return;
+
+            CanCreate = false;
+            DecodedValue = "";
+            DecodeMs = 0;
+            FeedbackColor = Colors.Gray;
+            Status = "Decoding image...";
+            var watch = Stopwatch.StartNew();
+            try
+            {
+                decoded = await BarcodeImageDecoder.DecodeAsync(file);
+                if (string.IsNullOrWhiteSpace(decoded))
+                {
+                    Status = "No QR code or Code 128 barcode found. Try a clearer image.";
+                    Feedback(false);
+                }
+            }
+            finally
+            {
+                DecodeMs = Math.Max(1L, watch.ElapsedMilliseconds);
+                if (Status == "Decoding image...") Status = "Image processed.";
+                if (string.IsNullOrWhiteSpace(decoded)) Feedback(false);
+            }
+        }, false);
+        // Run clears IsBusy before Accept performs the existing lookup/dispatch logic.
+        if (!string.IsNullOrWhiteSpace(decoded))
+            await Accept(decoded, true);
+#else
+        await Task.CompletedTask;
+#endif
+    }
+    public async Task Accept(string raw, bool fromBarcode)
     {
         if (IsBusy) return;
         DecodedValue = raw; CanCreate = false;
         var number = TrackingRules.Normalize(raw);
         if (!TrackingRules.IsValid(number))
         {
-            Status = fromCamera ? "Decoded successfully — not an ApexPost tracking number." : "Enter APX- and eight digits.";
+            Status = fromBarcode ? "Decoded successfully — not an ApexPost tracking number." : "Enter APX- and eight digits.";
             Feedback(false); return;
         }
         if (purpose == "intake")

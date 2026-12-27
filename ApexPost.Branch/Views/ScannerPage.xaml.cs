@@ -51,7 +51,7 @@ public partial class ScannerPage : ContentPage
             Model.CameraEnabled=true; Model.Status="Camera ready. Align a label.";
             clock.Restart(); camera.IsDetecting=true;
 #else
-            Model.Status="Camera scanning is not available on Windows. Use manual tracking entry.";
+            Model.Status="Live camera scanning is not available on Windows. Pick a barcode image or enter tracking manually.";
 #endif
         }
         catch(Exception ex) { Debug.WriteLine(ex.GetType().Name); Model.Status="Camera unavailable. Use manual entry or Open settings."; StopCamera(); }
