@@ -30,12 +30,12 @@ The Android Debug APK with embedded assemblies ran on the Realme 9 Pro
 | UC6 nearest branch | The Realme displayed a High accuracy fix in 169 ms with 25 m reported accuracy. Tapping the first result opened Amravati details at 283.01 km. A later run returned a fix in 1,461 ms with 23 m reported accuracy and captured all eight branches in ascending distance order. The screenshots show the [top](uc6-android-sorted-branches-top.png) and [bottom](uc6-android-sorted-branches-bottom.png) of the results list. The screen area showing the phone's coordinates is excluded. |
 | UC7 report | The [empty report](uc7-android-dark-empty-report.png) displayed zero records and disabled export. After saving the intake, the report showed one parcel and Good: 1. The phone saved a 159-byte CSV and readback confirmed one record for `APX-12345678`, condition Good, populated GPS fields, reported accuracy 100 m and photo yes. The [export evidence](uc7-android-daily-export-redacted.csv) preserves the row with latitude and longitude redacted. |
 | Theme | [Settings](settings-android-dark.png) shows the selected Dark preference. The phone was returned to its original System theme and bag limit of 20 after testing. |
+| Android permission recovery | With Camera and Location set to Don't allow, retries displayed the permanent-denial or restriction message for [camera](permissions-android-camera-denial-retry.png) and [location](permissions-android-location-denial-retry.png). Open settings reached the app's Android settings. After restoring access while using the app, [camera preview started](permissions-android-camera-recovered.png) and [location returned a fix](permissions-android-location-recovered.png) in 83 ms with 100 m reported accuracy. The recovery screenshots show status only. |
 
 ## Remaining verification and submission checks
 
 | Item | Status |
 | --- | --- |
-| Android permissions | Camera denial and disabled device location verified. Repeated or permanent denial and recovery need separate evidence. |
 | Trainer QR | Capture the raw decoded value if the trainer provides a personal QR. |
 | Decisions | [D1–D8](DECISIONS.md) are complete. Video and handwritten decisions were waived by the trainer. |
 

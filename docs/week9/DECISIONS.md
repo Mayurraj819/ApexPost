@@ -74,15 +74,23 @@ After camera access was denied, the app offered manual tracking and showed an
 Open settings action. In a separate test with device location disabled, the
 intake showed no coordinates and kept Save disabled. After location was
 enabled, the phone obtained a fix and the intake saved with its parcel photo.
-Permanent denial was not separately verified.
+In a separate Realme run, repeated requests with Camera and Location denied
+showed the app's permanent-denial or restriction message. Open settings
+opened the Android app settings. After access was restored, camera preview
+started and location returned a fix in 83 ms with 100 m reported accuracy.
 [Camera fallback](uc1-android-light-camera-denied.png) ·
-[Location disabled](uc2-android-dark-location-disabled.png)
+[Location disabled](uc2-android-dark-location-disabled.png) ·
+[Camera denial retry](permissions-android-camera-denial-retry.png) ·
+[Location denial retry](permissions-android-location-denial-retry.png) ·
+[Camera recovery](permissions-android-camera-recovered.png) ·
+[Location recovery](permissions-android-location-recovered.png)
 
 **My choice.** Request camera access when the scanner opens and request
 location when the operator asks for a fix. Keep manual tracking available and
 explain how to recover through settings. This adds a step after denial, but
-lets an operator continue with shipment lookup. I would verify first denial,
-repeated denial and recovery separately for both permissions.
+lets an operator continue with shipment lookup. I would show the current
+permission state beside each device action so operators can see it before
+retrying.
 
 ## D5 — CSV import
 
