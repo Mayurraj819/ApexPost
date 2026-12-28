@@ -19,3 +19,18 @@ database will return a conflict for the shipment that was just created.
 
 The LocalDB regression rerun passed all 99 tests in `ApexPost.Tests` with
 zero failures and zero skips.
+
+## Follow-up screenshots
+
+- The Windows image picker decoded the [QR image](uc1-windows-qr-image-decoded.jpg)
+  as `APX-12345678` in 243 ms and added it to the bag. The
+  [Code128 image](uc1-windows-code128-image-decoded.jpg) decoded the same
+  number in 79 ms and was correctly rejected as a duplicate.
+- A separate High request on the Windows branch finder returned a fix in
+  9,515 ms with 149 m reported accuracy. The [GPS screenshot](uc6-windows-location-fix.png)
+  is cropped just above the coordinate line.
+- A separate export run shows one Good intake and the
+  [successful save](uc7-windows-report-saved.jpg). This run used the Windows
+  photo-only fallback, and the [saved CSV](uc7-windows-report-screenshot-fixture.csv)
+  contains the matching row with GPS fields blank. The earlier redacted export
+  above records the separate GPS-enabled intake.
