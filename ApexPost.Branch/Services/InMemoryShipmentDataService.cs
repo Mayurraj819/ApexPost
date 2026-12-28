@@ -25,8 +25,9 @@ public sealed class InMemoryShipmentDataService : IShipmentDataService
         Task.FromResult<ICollection<ScanResponse>>([new ScanResponse { Id = "sample", TrackingNumber = number,
             ScanType = "Accepted", Location = "Pune", CourierId = "Sample", ScannedAtUtc = DateTimeOffset.UtcNow }]);
 
-    public async Task<ShipmentV2> Save(CreateShipmentRequest input, bool edit)
+    public async Task<ShipmentV2> Save(CreateShipmentRequest input, bool edit, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (!edit && rows.Any(x => x.TrackingNumber == input.TrackingNumber)) throw Error(409);
         var row = edit ? await Get(input.TrackingNumber) : new ShipmentV2 { TrackingNumber = input.TrackingNumber };
         row.WeightKg = input.WeightKg;

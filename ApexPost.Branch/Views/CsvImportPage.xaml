@@ -1,0 +1,18 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls" x:Class="ApexPost.Branch.CsvImportPage" x:DataType="local:CsvImportModel" x:Name="Root" Title="CSV bulk import">
+
+
+<Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="8">
+ <Label Text="Import shipments" Style="{StaticResource Heading}"/>
+ <VerticalStackLayout Grid.Row="1"><Button Text="Choose CSV" Command="{Binding PickCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertBool}}"/><Label Text="{Binding FileName}"/><Label Text="{Binding Result}"/></VerticalStackLayout>
+ <VerticalStackLayout Grid.Row="2"><ProgressBar Progress="{Binding Progress}"/><Label Text="{Binding Processed, StringFormat='{0} rows processed'}"/><Label Text="{Binding Total, StringFormat='of {0} valid rows'}"/></VerticalStackLayout>
+ <CollectionView Grid.Row="3" ItemsSource="{Binding Groups}" IsGrouped="True" EmptyView="Choose a CSV to preview valid and invalid rows.">
+  <CollectionView.GroupHeaderTemplate><DataTemplate x:DataType="local:CsvGroup"><Label Text="{Binding Title}" FontAttributes="Bold"/></DataTemplate></CollectionView.GroupHeaderTemplate>
+  <CollectionView.ItemTemplate><DataTemplate x:DataType="local:CsvRow"><Border Margin="0,3"><VerticalStackLayout>
+    <Label Text="{Binding Line, StringFormat='Row {0}'}"/><Label Text="{Binding TrackingNumber}" FontAttributes="Bold"/>
+    <Label Text="{Binding State}" TextColor="{Binding State, Converter={StaticResource CsvState}}" FontAttributes="Bold"/><Label Text="{Binding ReasonText}"/>
+  </VerticalStackLayout></Border></DataTemplate></CollectionView.ItemTemplate>
+ </CollectionView>
+ <local:Feedback Grid.Row="4"/>
+ <Grid Grid.Row="5" ColumnDefinitions="*,*" ColumnSpacing="8"><Button Text="Import valid rows" Command="{Binding ImportCommand}"/><Button Grid.Column="1" Text="Cancel import" Command="{Binding ImportCancelCommand}" Style="{StaticResource Secondary}"/></Grid>
+</Grid>
+</ContentPage>

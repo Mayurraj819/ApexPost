@@ -1,4 +1,4 @@
-<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.AppShell" FlyoutBehavior="Flyout"
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.AppShell" x:DataType="local:AppShell" FlyoutBehavior="Flyout"
        FlyoutBackgroundColor="{DynamicResource CanvasColor}" Shell.BackgroundColor="{StaticResource Pine}" Shell.TitleColor="White" Shell.ForegroundColor="White">
     <Shell.FlyoutHeader>
         <VerticalStackLayout Padding="24,32" BackgroundColor="{StaticResource Pine}" Spacing="8">

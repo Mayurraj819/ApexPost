@@ -26,12 +26,3 @@ public sealed class BadgeColor : IValueConverter
         throw new NotSupportedException();
 }
 
-public sealed class LoadOnShow : Behavior<ContentPage>
-{
-    protected override void OnAttachedTo(ContentPage page) => page.Appearing += Load;
-    protected override void OnDetachingFrom(ContentPage page) => page.Appearing -= Load;
-    private static void Load(object? sender, EventArgs args)
-    {
-        if (sender is ContentPage { BindingContext: Screen model }) model.Load?.Execute(null);
-    }
-}

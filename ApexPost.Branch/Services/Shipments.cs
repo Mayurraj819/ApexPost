@@ -23,7 +23,7 @@ public interface IShipmentDataService
     Task<PageResponseOfShipmentV2> List(int page, DeliveryStatus? status, string? city);
     Task<ShipmentV2> Get(string number);
     Task<ICollection<ScanResponse>> Scans(string number);
-    Task<ShipmentV2> Save(CreateShipmentRequest input, bool edit);
+    Task<ShipmentV2> Save(CreateShipmentRequest input, bool edit, CancellationToken ct = default);
     Task<ShipmentV2> Change(string number, DeliveryStatus status);
     Task Delete(string number);
 }
@@ -54,10 +54,10 @@ public sealed class ApiShipmentDataService : IShipmentDataService
     public Task<ShipmentV2> Change(string number, DeliveryStatus status)
         => client.ChangeShipmentStatusV2Async(number, new() { Status = status.ToString() });
 
-    public Task<ShipmentV2> Save(CreateShipmentRequest input, bool edit) =>
+    public Task<ShipmentV2> Save(CreateShipmentRequest input, bool edit, CancellationToken ct = default) =>
         edit ? client.ReplaceShipmentV2Async(input.TrackingNumber, new()
         {
             RecipientName = input.RecipientName, RecipientPhone = input.RecipientPhone,
             Address = input.Address, City = input.City, WeightKg = input.WeightKg
-        }) : client.CreateShipmentV2Async(input);
+        }, ct) : client.CreateShipmentV2Async(input, ct);
 }

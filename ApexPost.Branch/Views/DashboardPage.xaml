@@ -1,5 +1,5 @@
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.DashboardPage" Title="Dashboard" x:Name="Root">
-    <ContentPage.Behaviors><local:LoadOnShow/></ContentPage.Behaviors>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" x:DataType="local:DashboardModel" x:Class="ApexPost.Branch.DashboardPage" Title="Dashboard" x:Name="Root">
+    <ContentPage.Behaviors><toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding Model.LoadCommand, Source={x:Reference Root}, x:DataType=local:DashboardPage}"/></ContentPage.Behaviors>
     <Grid RowDefinitions="*,Auto">
         <ScrollView>
             <VerticalStackLayout MaximumWidthRequest="850" Spacing="16">
@@ -32,9 +32,15 @@
                         </VerticalStackLayout>
                     </Border>
                 </Grid>
-                <Button Text="New shipment" Command="{Binding Go}" CommandParameter="new"/>
-                <Button Text="Browse shipments" Command="{Binding Go}" CommandParameter="shipments" Style="{StaticResource Secondary}"/>
-                <Button Text="Refresh totals" Command="{Binding Load}" Style="{StaticResource Secondary}"/>
+                <Button Text="New shipment" Command="{Binding GoCommand}" CommandParameter="new"/>
+                <Button Text="Browse shipments" Command="{Binding GoCommand}" CommandParameter="shipments" Style="{StaticResource Secondary}"/>
+                <Label Text="Branch operations" Style="{StaticResource Heading}"/>
+                <Button Text="Scan shipment" Command="{Binding GoCommand}" CommandParameter="scanner?purpose=find"/>
+                <Button Text="Dispatch bag" Command="{Binding GoCommand}" CommandParameter="dispatch-bag"/>
+                <Button Text="CSV bulk import" Command="{Binding GoCommand}" CommandParameter="csv-import"/>
+                <Button Text="Nearest branch" Command="{Binding GoCommand}" CommandParameter="branch-finder"/>
+                <Button Text="End-of-day report" Command="{Binding GoCommand}" CommandParameter="day-report"/>
+                <Button Text="Refresh totals" Command="{Binding LoadCommand}" Style="{StaticResource Secondary}"/>
             </VerticalStackLayout>
         </ScrollView>
         <local:BottomBar Grid.Row="1" ActiveRoute="dashboard"/>

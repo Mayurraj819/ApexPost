@@ -1,0 +1,13 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls" x:Class="ApexPost.Branch.BranchFinderPage" x:DataType="local:BranchFinderModel" x:Name="Root" Title="Nearest branch">
+
+
+<Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
+ <Label Text="Nearest ApexPost branch" Style="{StaticResource Heading}"/>
+ <VerticalStackLayout Grid.Row="1"><Picker Title="GPS accuracy" ItemsSource="{Binding Accuracies}" SelectedItem="{Binding Accuracy, Mode=TwoWay}"/><Grid ColumnDefinitions="*,*"><Button Text="Find nearest" Command="{Binding LocateCommand}"/><Button Grid.Column="1" Text="Cancel GPS" Command="{Binding LocateCancelCommand}"/></Grid></VerticalStackLayout>
+ <VerticalStackLayout Grid.Row="2"><Label Text="{Binding LocationStatus}"/><Label Text="{Binding Fix, Converter={StaticResource Coordinates}}"/></VerticalStackLayout>
+ <CollectionView Grid.Row="3" ItemsSource="{Binding Branches}" SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}" EmptyView="Get your current location to list branches.">
+  <CollectionView.ItemTemplate><DataTemplate x:DataType="local:BranchDistance"><Border Margin="0,4"><VerticalStackLayout><Label Text="{Binding Branch.Name}" FontAttributes="Bold"/><Label Text="{Binding Branch.City}"/><Label Text="{Binding Metres, Converter={StaticResource Distance}}"/></VerticalStackLayout></Border></DataTemplate></CollectionView.ItemTemplate>
+ </CollectionView>
+ <VerticalStackLayout Grid.Row="4"><local:Feedback/><Button Text="Open settings" Command="{Binding OpenSettingsCommand}" Style="{StaticResource Secondary}"/></VerticalStackLayout>
+</Grid>
+</ContentPage>

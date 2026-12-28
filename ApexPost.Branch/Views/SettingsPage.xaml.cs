@@ -1,10 +1,6 @@
 namespace ApexPost.Branch;
-
 public partial class SettingsPage : ContentPage
 {
-    public SettingsPage(SettingsModel model)
-    {
-        InitializeComponent();
-        BindingContext = model;
-    }
+    public SettingsModel Model { get; }
+    public SettingsPage() { Model = new(App.Service); InitializeComponent(); BindingContext = Model; }
 }

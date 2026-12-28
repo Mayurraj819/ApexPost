@@ -1,4 +1,4 @@
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.LoginPage" Title="Login" x:Name="Root">
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" x:DataType="local:LoginModel" x:Class="ApexPost.Branch.LoginPage" Title="Login" x:Name="Root">
     
     <ScrollView IsEnabled="{Binding Ready}">
         <VerticalStackLayout MaximumWidthRequest="440" VerticalOptions="Center" Spacing="12" Padding="10,28">
@@ -8,9 +8,9 @@
             <Label Text="{local:Required Text='Username'}"/>
             <Entry Text="{Binding User, Mode=TwoWay}" Placeholder="Branch username" Keyboard="Text" ReturnType="Next" IsTextPredictionEnabled="False"/>
             <Label Text="{local:Required Text='Password'}"/>
-            <Entry Text="{Binding Password, Mode=TwoWay}" IsPassword="True" IsTextPredictionEnabled="False" IsSpellCheckEnabled="False" Keyboard="Text" ReturnType="Go" ReturnCommand="{Binding Submit}"/>
+            <Entry Text="{Binding Password, Mode=TwoWay}" IsPassword="True" IsTextPredictionEnabled="False" IsSpellCheckEnabled="False" Keyboard="Text" ReturnType="Go" ReturnCommand="{Binding SubmitCommand}"/>
             <local:Feedback/>
-            <Button Text="Sign in" Command="{Binding Submit}"/>
+            <Button Text="Sign in" Command="{Binding SubmitCommand}"/>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

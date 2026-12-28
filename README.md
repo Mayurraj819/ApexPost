@@ -308,3 +308,27 @@ TESTING-STRATEGY.md section 7. No measured code-coverage percentage is claimed.
 5. Follow the [feature walkthrough](ADMIN-PANEL.md) and [evidence index](docs/week6/README.md).
 
 AI usage disclosure. OpenAI Codex assisted with Week 6 implementation, testing and documentation.
+
+
+## Week 9 — Branch Operations Toolkit
+
+Repository: https://github.com/Mayurraj819/ApexPost
+
+Feature branch: `week9-branch-ops`, based on the account-authenticated master.
+Open `ApexPost.Mobile.slnx` in Visual Studio or build the Branch project directly.
+Use .NET 10 Android and Windows workloads. See [Week 9 design](WEEK9-DESIGN.md)
+and [device setup, CSV fixture, and evidence checklist](docs/week9/README.md).
+The Branch app retains account login and V2 typed client. Use the existing API profile
+and development account setup; Android physical device uses USB port reverse in DEBUG.
+Windows manual tracking and QR/Code 128 image decoding (Scan → Pick barcode image) are provided; parcel photo picking, barcode generation and
+CSV pick/save are supported, and GPS depends on actual device capability and settings.
+
+Allowed new packages: CommunityToolkit.Mvvm, CommunityToolkit.Maui,
+ZXing.Net.Maui.Controls. No other new packages or API changes.
+Sample CSV: [samples/shipments.csv](samples/shipments.csv).
+Pre-create APX-90000001 before importing to exercise a real HTTP 409.
+
+AI usage note: ChatGPT/Codex was used for understanding concepts and assisting with bug
+ fixes during Week 9. I personally completed the full build, testing, and validation on
+ both Android and Windows, added the screenshot evidence from both platforms, and updated 
+ DECISIONS.md myself. Final review and verification are complete for submission.

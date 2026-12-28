@@ -1,0 +1,13 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls" x:Class="ApexPost.Branch.BagSummaryPage" x:DataType="local:BagSummaryModel" x:Name="Root" Title="Bag summary">
+
+<ScrollView><VerticalStackLayout Spacing="12" MaximumWidthRequest="760">
+<Label Text="Closed dispatch bag" Style="{StaticResource Heading}"/>
+<Label Text="{Binding Summary}"/>
+<Label Text="{Binding Bag.LocalStart, StringFormat='Started: {0:dd MMM yyyy HH:mm:ss}'}"/>
+<Label Text="{Binding Bag.LocalEnd, StringFormat='Closed: {0:dd MMM yyyy HH:mm:ss}'}"/>
+<VerticalStackLayout BindableLayout.ItemsSource="{Binding Bag.Items}">
+  <BindableLayout.ItemTemplate><DataTemplate x:DataType="local:DispatchBagItem"><Border Margin="0,4"><VerticalStackLayout><Label Text="{Binding TrackingNumber}"/><Label Text="{Binding City}"/><Label Text="{Binding WeightKg, StringFormat='{0:F2} kg'}"/></VerticalStackLayout></Border></DataTemplate></BindableLayout.ItemTemplate>
+</VerticalStackLayout>
+<Button Text="Return to dashboard" Command="{Binding FinishCommand}"/>
+</VerticalStackLayout></ScrollView>
+</ContentPage>

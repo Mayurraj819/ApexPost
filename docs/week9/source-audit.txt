@@ -1,0 +1,9 @@
+PASS: 29 XML/XAML/project/manifest documents parse as XML.
+PASS: 31 page, ContentView, Shell and DataTemplate elements declare x:DataType.
+PASS: all 10 required named routes are declared.
+PASS: project declares compile warnings as errors, source binding compilation, and only allowed additional packages.
+PASS: handwritten command/MVVM infrastructure removed.
+PASS: 8 bundled demonstration branches with in-range coordinates.
+PASS: sample shape 12 rows; 7 eligible, 5 invalid categories: tracking, name, phone, weight, file duplicate.
+NOTE: APX-90000001 must be created through existing API before the import to exercise actual 409.
+NOT RUN: dotnet restore, C# compilation, XamlC, backend tests, Android/Windows builds, live API or device tests. This Linux executor has no dotnet executable or MAUI workloads. These are source/fixture checks only; they are not device evidence.

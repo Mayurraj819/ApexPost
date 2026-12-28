@@ -1,0 +1,25 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls" x:Class="ApexPost.Branch.ScannerPage" x:DataType="local:ScannerModel" x:Name="Root" Title="Scan shipment">
+
+<ScrollView><VerticalStackLayout Spacing="12" MaximumWidthRequest="760">
+<Label Text="{OnPlatform Android='Scan QR or barcode', WinUI='Scan barcode image or enter tracking number'}" Style="{StaticResource Heading}"/>
+<Grid IsVisible="{OnPlatform Android=True, WinUI=False}" HeightRequest="265" BackgroundColor="#111827">
+    <Grid x:Name="CameraHost"/>
+    <Border Stroke="{Binding FeedbackColor}" StrokeThickness="4" StrokeShape="RoundRectangle 12" BackgroundColor="Transparent" Margin="28" InputTransparent="True"/>
+    <Label Text="Align label in frame" TextColor="White" HorizontalOptions="Center" VerticalOptions="End" Margin="10" InputTransparent="True"/>
+</Grid>
+<Label Text="{Binding Status}" FontAttributes="Bold" TextColor="{Binding FeedbackColor}"/>
+<Label Text="{Binding DecodedValue, StringFormat='Decoded: {0}'}" LineBreakMode="CharacterWrap"/>
+<Label IsVisible="{Binding HasDecodeTime}" Text="{Binding DecodeMs, StringFormat='Decode elapsed: {0} ms'}"/>
+<Label Text="{Binding BagCount, StringFormat='Bag: {0}'}" IsVisible="{Binding BagMode}"/>
+<Grid IsVisible="{OnPlatform Android=True, WinUI=False}" ColumnDefinitions="*,*" ColumnSpacing="8">
+    <Button Text="Start camera" Clicked="StartClicked"/>
+    <Button Grid.Column="1" Text="Torch" Command="{Binding TorchCommand}" IsEnabled="{Binding CameraEnabled}"/>
+</Grid>
+<Button IsVisible="{OnPlatform Android=False, WinUI=True}" Text="Pick barcode image" Command="{Binding PickImageCommand}" IsEnabled="{Binding Ready}"/>
+<Label Text="PNG, JPG, JPEG or BMP. Select a clear photo or screenshot of one QR or Code 128 label." TextColor="{DynamicResource Muted}" IsVisible="{OnPlatform Android=False, WinUI=True}"/>
+<Entry Text="{Binding ManualValue, Mode=TwoWay}" Placeholder="APX-12345678" ReturnType="Go" ReturnCommand="{Binding SubmitCommand}" IsTextPredictionEnabled="False"><Entry.Behaviors><local:TrackingNumberBehavior/></Entry.Behaviors></Entry>
+<Button Text="Use manual tracking number" Command="{Binding SubmitCommand}"/>
+<Button Text="Create shipment" Command="{Binding CreateCommand}" IsVisible="{Binding CanCreate}"/>
+<Button Text="Return to bag" Command="{Binding DoneCommand}" IsVisible="{Binding BagMode}"/>
+<local:Feedback/><Button IsVisible="{OnPlatform Android=True, WinUI=False}" Text="Open settings" Command="{Binding OpenSettingsCommand}" Style="{StaticResource Secondary}"/></VerticalStackLayout></ScrollView>
+</ContentPage>

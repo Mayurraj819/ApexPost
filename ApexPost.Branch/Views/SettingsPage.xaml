@@ -1,4 +1,4 @@
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.SettingsPage" Title="Settings" x:Name="Root">
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" x:DataType="local:SettingsModel" x:Class="ApexPost.Branch.SettingsPage" Title="Settings" x:Name="Root">
     
     <Grid RowDefinitions="*,Auto" MaximumWidthRequest="720">
         <ScrollView>
@@ -6,13 +6,14 @@
                 <Label Text="Preferences" Style="{StaticResource Heading}"/>
                 <Border>
                     <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="Dark theme" VerticalOptions="Center"/>
-                        <Switch Grid.Column="1" IsToggled="{Binding Dark, Mode=TwoWay}"/>
+                        <Label Text="Theme" VerticalOptions="Center"/>
+                        <Picker Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme, Mode=TwoWay}"/>
                     </Grid>
                 </Border>
+                <Label Text="Dispatch bag limit"/><Picker ItemsSource="{Binding Limits}" SelectedItem="{Binding BagLimit, Mode=TwoWay}"/>
                 <Label Text="API address" FontAttributes="Bold"/>
                 <Label Text="{x:Static local:Endpoint.Address}" LineBreakMode="CharacterWrap"/>
-                <Button Text="Sign out" Command="{Binding SignOut}"/>
+                <Button Text="Sign out" Command="{Binding SignOutCommand}"/>
             </VerticalStackLayout>
         </ScrollView>
         <local:BottomBar Grid.Row="1" ActiveRoute="settings"/>

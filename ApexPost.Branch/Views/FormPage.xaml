@@ -1,4 +1,5 @@
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.FormPage" Title="{Binding Heading}" x:Name="Root">
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" x:DataType="local:FormModel" x:Class="ApexPost.Branch.FormPage" Title="{Binding Heading}" x:Name="Root">
+    <ContentPage.Behaviors><toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding Model.LoadCommand, Source={x:Reference Root}, x:DataType=local:FormPage}"/></ContentPage.Behaviors>
     
     <Grid RowDefinitions="*,Auto,Auto" RowSpacing="8" MaximumWidthRequest="700">
         <ScrollView IsEnabled="{Binding Ready}">
@@ -6,7 +7,7 @@
                 <Label Text="{Binding Heading}" Style="{StaticResource Heading}"/>
                 <Label Text="* Required fields" TextColor="{DynamicResource Muted}"/>
                 <Label Text="{local:Required Text='Tracking number'}"/>
-                <Entry Text="{Binding TrackingNumber, Mode=TwoWay}" Keyboard="Text" IsReadOnly="{Binding Editing}" Placeholder="APX-12345678"/>
+                <Entry Text="{Binding TrackingNumber, Mode=TwoWay}" Keyboard="Text" IsReadOnly="{Binding Editing}" Placeholder="APX-12345678"><Entry.Behaviors><local:TrackingNumberBehavior/></Entry.Behaviors></Entry>
                 <Label Text="{Binding TrackingNumberError}" Style="{StaticResource ErrorText}"/>
                 <Label Text="{local:Required Text='Recipient name'}"/>
                 <Entry Text="{Binding RecipientName, Mode=TwoWay}" Keyboard="Text" />
@@ -21,17 +22,17 @@
                 <Entry Text="{Binding City, Mode=TwoWay}" Keyboard="Text" />
                 <Label Text="{Binding CityError}" Style="{StaticResource ErrorText}"/>
                 <Label Text="{local:Required Text='Weight (kg)'}"/>
-                <Entry Text="{Binding WeightKg, Mode=TwoWay}" Keyboard="Numeric" />
+                <Entry Text="{Binding WeightKg, Mode=TwoWay}" Keyboard="Numeric"><Entry.Behaviors><local:NumericRangeBehavior/></Entry.Behaviors></Entry>
                 <Label Text="{Binding WeightKgError}" Style="{StaticResource ErrorText}"/>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,12">
-                    <Button Text="Save details" Command="{Binding Save}"/>
-                    <Button Grid.Column="1" Text="Cancel" Command="{Binding Cancel}" Style="{StaticResource Secondary}"/>
+                    <Button Text="Save details" Command="{Binding SaveCommand}"/>
+                    <Button Grid.Column="1" Text="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource Secondary}"/>
                 </Grid>
                 <VerticalStackLayout IsVisible="{Binding Editing}" Spacing="10">
                     <Label Text="Status is updated separately" FontAttributes="Bold"/>
                     <Picker ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status, Mode=TwoWay}"/>
-                    <Button Text="Update status only" Command="{Binding Change}"/>
-                    <Button Text="Delete shipment" Command="{Binding Delete}" BackgroundColor="#A83329"/>
+                    <Button Text="Update status only" Command="{Binding ChangeCommand}"/>
+                    <Button Text="Delete shipment" Command="{Binding DeleteCommand}" BackgroundColor="#A83329"/>
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>

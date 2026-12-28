@@ -1,0 +1,13 @@
+trackingNumber,recipientName,recipientPhone,address,city,weightKg
+APX-90000001,Existing fixture,9876543210,10 Demo Road,Pune,1.5
+APX-90000002,Sample A,9876543211,"12 Model Road, Block A",Pune,2.5
+APX-90000003,Sample B,9876543212,11 Demo Road,Mumbai,0.5
+APX-90000004,Sample C,9876543213,12 Demo Road,Nashik,3.1
+APX-90000005,Sample D,9876543214,13 Demo Road,Nagpur,4
+APX-90000006,Sample E,9876543215,14 Demo Road,Amravati,1.1
+APX-90000007,Sample F,9876543216,15 Demo Road,Kolhapur,0.1
+BAD-00000008,Wrong tracking,9876543217,16 Demo Road,Pune,1
+APX-90000009,,9876543218,17 Demo Road,Pune,2
+APX-90000010,Wrong phone,abc,18 Demo Road,Pune,1
+APX-90000011,Wrong weight,9876543219,19 Demo Road,Pune,71
+APX-90000002,Repeated in file,9876543220,20 Demo Road,Pune,2

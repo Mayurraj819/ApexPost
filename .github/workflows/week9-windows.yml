@@ -1,0 +1,39 @@
+name: Week 9 Windows and Android MAUI builds
+on:
+  push:
+    branches: [week9-branch-ops]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: week9-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install Windows and Android MAUI workloads
+        run: dotnet workload install maui-windows maui-android
+      - name: Compile Windows MAUI app
+        shell: pwsh
+        run: |
+          dotnet --info
+          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -f net10.0-windows10.0.19041.0 --nologo 2>&1 | Tee-Object week9-windows-build.log
+          exit $LASTEXITCODE
+      - name: Compile Android MAUI app
+        shell: pwsh
+        run: |
+          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -f net10.0-android --nologo 2>&1 | Tee-Object week9-android-build.log
+          exit $LASTEXITCODE
+      - name: Preserve compiler log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: week9-maui-build-logs
+          path: week9-*-build.log
+          if-no-files-found: ignore

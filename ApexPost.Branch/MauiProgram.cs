@@ -1,4 +1,6 @@
 using Microsoft.Maui.Handlers;
+using CommunityToolkit.Maui;
+using ZXing.Net.Maui.Controls;
 namespace ApexPost.Branch;
 
 public static class MauiProgram
@@ -21,6 +23,15 @@ public static class MauiProgram
             handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(1);
 #endif
         });
-        return MauiApp.CreateBuilder().UseMauiApp<App>().Build();
+        EditorHandler.Mapper.AppendToMapping("IntakeNotes", (handler, view) =>
+        {
+            if (view is not IntakeNotesEditor) return;
+#if ANDROID
+            handler.PlatformView.SetPadding(20, 12, 20, 12);
+#elif WINDOWS
+            handler.PlatformView.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(8);
+#endif
+        });
+        return MauiApp.CreateBuilder().UseMauiApp<App>().UseMauiCommunityToolkit().UseBarcodeReader().Build();
     }
 }

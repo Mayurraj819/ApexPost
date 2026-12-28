@@ -1,6 +1,6 @@
-<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.Overview">
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" xmlns:client="clr-namespace:ApexPost.Client;assembly=ApexPost.Client" x:DataType="local:DetailsModel" x:Class="ApexPost.Branch.Overview">
     <ScrollView>
-        <Border VerticalOptions="Start">
+        <VerticalStackLayout Spacing="10"><Border VerticalOptions="Start">
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="16">
                 <Label Grid.Row="0" Text="Tracking" TextColor="{DynamicResource Muted}"/>
                 <Label Grid.Row="0" Grid.Column="1" Text="{Binding Row.TrackingNumber}" LineBreakMode="CharacterWrap"/>
@@ -15,10 +15,22 @@
                 <Label Grid.Row="5" Text="City" TextColor="{DynamicResource Muted}"/>
                 <Label Grid.Row="5" Grid.Column="1" Text="{Binding Row.Recipient.City}" LineBreakMode="CharacterWrap"/>
                 <Label Grid.Row="6" Text="Weight (kg)" TextColor="{DynamicResource Muted}"/>
-                <Label Grid.Row="6" Grid.Column="1" Text="{Binding Row.WeightKg}" LineBreakMode="CharacterWrap"/>
+                <Label Grid.Row="6" Grid.Column="1" Text="{Binding Row.WeightKg, StringFormat='{0:F2} kg'}" LineBreakMode="CharacterWrap"/>
                 <Label Grid.Row="7" Text="Last location" TextColor="{DynamicResource Muted}"/>
                 <Label Grid.Row="7" Grid.Column="1" Text="{Binding Row.LatestScan.Location}" LineBreakMode="CharacterWrap"/>
             </Grid>
         </Border>
+        <Label Text="Local counter intake" Style="{StaticResource Heading}"/>
+        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Intakes}">
+          <BindableLayout.EmptyView><Label Text="No local intake records"/></BindableLayout.EmptyView>
+          <BindableLayout.ItemTemplate><DataTemplate x:DataType="local:IntakeRecord">
+            <Border Margin="0,4"><VerticalStackLayout Spacing="4">
+              <Image Source="{Binding PhotoPath, Converter={StaticResource PhotoPath}}" HeightRequest="140" Aspect="AspectFit"/>
+              <Label Text="{Binding Condition}" FontAttributes="Bold"/>
+              <Label Text="{Binding Notes}"/><Label Text="{Binding LocalTime, StringFormat='{0:dd MMM HH:mm}'}"/>
+              <Label Text="{Binding Fix, Converter={StaticResource Coordinates}}"/>
+            </VerticalStackLayout></Border>
+          </DataTemplate></BindableLayout.ItemTemplate>
+        </VerticalStackLayout></VerticalStackLayout>
     </ScrollView>
 </ContentView>
