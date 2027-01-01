@@ -1,0 +1,83 @@
+name: Week 10 API, SQL and MAUI verification
+on:
+  push:
+    branches: [week10-offline-push-migration]
+    paths:
+      - 'ApexPost.*/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/week10-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: week10-verification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  api-sql:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build API
+        shell: pwsh
+        run: |
+          dotnet --info
+          dotnet build ApexPost.Api/ApexPost.Api.csproj --nologo 2>&1 | Tee-Object api-build.log
+          exit $LASTEXITCODE
+      - name: Start private test SQL Server
+        shell: pwsh
+        run: |
+          sqllocaldb info
+          sqllocaldb start MSSQLLocalDB
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: API tests (including Week 10 SQL idempotency and conflict)
+        shell: pwsh
+        run: |
+          dotnet test ApexPost.Api.Tests/ApexPost.Api.Tests.csproj --nologo --logger "trx;LogFileName=api-tests.trx" --results-directory TestResults 2>&1 | Tee-Object api-tests.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week10-api-test-logs
+          path: |
+            api-build.log
+            api-tests.log
+            TestResults/
+          if-no-files-found: ignore
+
+  maui:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            workload: maui-windows
+            framework: net10.0-windows10.0.19041.0
+          - platform: android
+            workload: maui-android
+            framework: net10.0-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install MAUI workload
+        run: dotnet workload install ${{ matrix.workload }}
+      - name: Build without Firebase secrets
+        shell: pwsh
+        run: |
+          dotnet --info
+          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -p:TargetFrameworks=${{ matrix.framework }} -f ${{ matrix.framework }} --nologo 2>&1 | Tee-Object maui-${{ matrix.platform }}-build.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week10-maui-${{ matrix.platform }}-log
+          path: maui-${{ matrix.platform }}-build.log
+          if-no-files-found: ignore
