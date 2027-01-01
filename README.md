@@ -332,3 +332,46 @@ AI usage note: ChatGPT/Codex was used for understanding concepts and assisting w
  fixes during Week 9. I personally completed the full build, testing, and validation on
  both Android and Windows, added the screenshot evidence from both platforms, and updated 
  DECISIONS.md myself. Final review and verification are complete for submission.
+
+---
+
+## Week 10 — Offline counter, push alerts and legacy migration
+
+**Repository:** https://github.com/Mayurraj819/ApexPost
+**Branch:** [week10-offline-push-migration](https://github.com/Mayurraj819/ApexPost/tree/week10-offline-push-migration)
+
+The Week 10 AI-assisted implementation draft adds local storage, outbox synchronization, the intake API, secure storage and Firebase client integration. It has not been built or tested in the development workspace because .NET/MAUI and SQL Server were unavailable. Parts D–F require the actual trainer-provided legacy source. Do not claim a completed submission before personal verification and migration are complete.
+
+### Update and build on your Windows computer
+
+```powershell
+git fetch origin
+git switch week10-offline-push-migration
+git pull --ff-only origin week10-offline-push-migration
+dotnet tool restore
+dotnet ef database update --project ApexPost.Infrastructure --startup-project ApexPost.Api
+dotnet build ApexPost.Api
+dotnet test ApexPost.Api.Tests --filter FullyQualifiedName~Week10OfflineTests
+dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0
+```
+
+The migration creates `dbo.IdempotencyKeys` and `dbo.Intakes`. Use your existing private development SQL Server connection and branch account setup (see the account-login instructions at the top of this README). Use `COURIER-01` for shipment status changes. No passwords, access tokens, production credentials or Firebase config should be committed. See [week10.http](docs/week10/week10.http) and [verify-once.sql](docs/week10/verify-once.sql).
+
+### Firebase on Android
+
+1. In your own Firebase project, register an Android app with the exact package name **com.apexpost.branch**.
+2. Download the real `google-services.json` into `ApexPost.Branch/google-services.json`. That path is ignored by Git. The repository only has `google-services.sample.json` with placeholders. Never use the sample as a real config.
+3. Build the Branch project for Android, with the phone connected and USB debugging enabled.
+
+```powershell
+git check-ignore ApexPost.Branch/google-services.json
+dotnet build ApexPost.Branch -f net10.0-android
+adb devices
+adb reverse tcp:5278 tcp:5278
+```
+
+Run the API using the local Debug USB setup documented earlier; use disposable training accounts only. Deploy to your physical phone in Visual Studio. On Settings, turn alerts on, grant permission, enter your branch code and verify the topic subscription. Copy the device token only into the Firebase Console's Send test message field (never screenshot the full token). Send a Console notification containing a title and body. Under custom data include `trackingNumber` for shipment routing, `messageId` (unique per Console send), and matching `title` and `body` for the background tap history. Omit trackingNumber to route to Notifications. A notification shade item received in the background or when closed becomes visible to the app on tap. Test foreground, background and closed explicitly.
+
+### Verification and remaining migration
+
+See [WEEK10-DESIGN.md](WEEK10-DESIGN.md), [personal evidence checklist](docs/week10/EVIDENCE-CHECKLIST.md) and [migration blocker](docs/week10/MIGRATION-BLOCKER.md). The user must provide the genuine `apexpost-courier-legacy` repository, run the Upgrade Assistant on actual source, personally capture the device evidence and write decisions from actual measurements. This README records AI assistance honestly; no signed no-AI statement has been created.

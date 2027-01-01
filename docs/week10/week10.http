@@ -1,0 +1,46 @@
+# Use the local VS HTTP-client environment or paste a short-lived token only in
+# your private, untracked .http environment. Never commit the resolved token.
+@base = https://localhost:7268
+@tracking = APX-10010001
+@device = 00000000-0000-4000-8000-000000000101
+@createKey = 00000000-0000-4000-8000-000000000201
+@intakeKey = 00000000-0000-4000-8000-000000000202
+@statusKey = 00000000-0000-4000-8000-000000000203
+@rowVersion = REPLACE_WITH_BASE64_ROW_VERSION_FROM_GET
+@token = REPLACE_LOCALLY_DO_NOT_COMMIT
+
+### Create once; repeat the identical request with the same key to test replay
+POST {{base}}/api/v2/shipments
+Authorization: Bearer {{token}}
+Idempotency-Key: {{createKey}}
+X-Device-Id: {{device}}
+Content-Type: application/json
+
+{"trackingNumber":"{{tracking}}","weightKg":2.5,"recipientName":"Fictional Example","recipientPhone":"9000000000","address":"Demo Street","city":"Pune"}
+
+### Get current row version
+GET {{base}}/api/v2/shipments/{{tracking}}
+Authorization: Bearer {{token}}
+
+### Status (COURIER-01 role); replace If-Match with current rowVersion
+PATCH {{base}}/api/v2/shipments/{{tracking}}/status
+Authorization: Bearer {{token}}
+Idempotency-Key: {{statusKey}}
+X-Device-Id: {{device}}
+If-Match: "{{rowVersion}}"
+Content-Type: application/json
+
+{"status":"PickedUp"}
+
+### Save intake; repeat to test exactly once. Update capturedAt once before both sends.
+POST {{base}}/api/intakes
+Authorization: Bearer {{token}}
+Idempotency-Key: {{intakeKey}}
+X-Device-Id: {{device}}
+Content-Type: application/json
+
+{"trackingNumber":"{{tracking}}","condition":"Good","notes":"Fictional counter test","latitude":18.5204,"longitude":73.8567,"accuracy":10,"capturedAt":"2026-12-31T10:15:00Z"}
+
+### Refresh cached branch locations
+GET {{base}}/api/branches
+Authorization: Bearer {{token}}
