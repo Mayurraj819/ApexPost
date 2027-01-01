@@ -55,7 +55,7 @@ guides through upgrade process.
                                                 create a new target project in  
                                                 SideBySide upgrade              
 
-Command: upgrade-assistant upgrade DeviceHub.Legacy.sln --non-interactive --operation Inplace
+Command: upgrade-assistant upgrade D:\a\ApexPost\ApexPost\legacy\DeviceHub.Legacy\DeviceHub.Legacy.sln --targetFramework LTS --non-interactive --operation Inplace
 --- stdout ---
 Initializing and loading extensions...
 [38;5;215mTelemetry[0m
@@ -70,6 +70,102 @@ Read more about Upgrade Assistant telemetry:
 https://aka.ms/upgrade-assistant-telemetry
 Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
 
-Project path is invalid 'DeviceHub.Legacy.sln'.
+Project path is invalid 
+'D:\a\ApexPost\ApexPost\legacy\DeviceHub.Legacy\DeviceHub.Legacy.sln'.
 --- stderr ---
 Upgrade Assistant exit code: 0
+Command: upgrade-assistant upgrade D:\a\ApexPost\ApexPost\legacy\DeviceHub.Legacy\DeviceHub.Legacy.Android\DeviceHub.Legacy.Android.csproj --non-interactive --operation Inplace --targetFramework net10.0-android
+--- stdout ---
+Initializing and loading extensions...
+Microsoft.Build.Exceptions.InvalidProjectFileException: The imported project 
+"C:\Program Files\Microsoft Visual 
+Studio\18\Enterprise\MSBuild\Xamarin\Android\Xamarin.Android.CSharp.targets" was
+not found. Confirm that the expression in the Import declaration 
+"$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets", which
+evaluated to "C:\Program Files\Microsoft Visual 
+Studio\18\Enterprise\MSBuild\Xamarin\Android\Xamarin.Android.CSharp.targets", is
+correct, and that the file exists on disk.  
+D:\a\ApexPost\ApexPost\legacy\DeviceHub.Legacy\DeviceHub.Legacy.Android\DeviceHu
+b.Legacy.Android.csproj
+   at Microsoft.Build.Shared.ProjectErrorUtilities.ThrowInvalidProject(String 
+errorSubCategoryResourceName, IElementLocation elementLocation, String 
+resourceName, Object[] args)
+   at 
+Microsoft.Build.Shared.ProjectErrorUtilities.ThrowInvalidProject[T1,T2,T3](IElem
+entLocation elementLocation, String resourceName, T1 arg0, T2 arg1, T3 arg2)
+   at 
+Microsoft.Build.Evaluation.Evaluator`4.ExpandAndLoadImportsFromUnescapedImportEx
+pression(String directoryOfImportingFile, ProjectImportElement importElement, 
+String unescapedExpression, Boolean throwOnFileNotExistsError, List`1& imports)
+   at 
+Microsoft.Build.Evaluation.Evaluator`4.ExpandAndLoadImportsFromUnescapedImportEx
+pressionConditioned(String directoryOfImportingFile, ProjectImportElement 
+importElement, List`1& projects, SdkResult& sdkResult)
+   at Microsoft.Build.Evaluation.Evaluator`4.ExpandAndLoadImports(String 
+directoryOfImportingFile, ProjectImportElement importElement, SdkResult& 
+sdkResult)
+   at Microsoft.Build.Evaluation.Evaluator`4.EvaluateImportElement(String 
+directoryOfImportingFile, ProjectImportElement importElement)
+   at 
+Microsoft.Build.Evaluation.Evaluator`4.PerformDepthFirstPass(ProjectRootElement 
+currentProjectOrImport)
+   at Microsoft.Build.Evaluation.Evaluator`4.Evaluate()
+   at Microsoft.Build.Evaluation.Evaluator`4.Evaluate(IEvaluatorData`4 data, 
+Project project, ProjectRootElement root, ProjectLoadSettings loadSettings, 
+Int32 maxNodeCount, PropertyDictionary`1 environmentProperties, ICollection`1 
+propertiesFromCommandLine, ILoggingService loggingService, IItemFactory`2 
+itemFactory, IToolsetProvider toolsetProvider, IDirectoryCacheFactory 
+directoryCacheFactory, ProjectRootElementCacheBase projectRootElementCache, 
+BuildEventContext buildEventContext, ISdkResolverService sdkResolverService, 
+Int32 submissionId, EvaluationContext evaluationContext, Boolean interactive, 
+ProjectEvaluationStage evaluationStage)
+   at Microsoft.Build.Evaluation.Project.ProjectImpl.Reevaluate(ILoggingService 
+loggingServiceForEvaluation, ProjectLoadSettings loadSettings, EvaluationContext
+evaluationContext)
+   at 
+Microsoft.Build.Evaluation.Project.ProjectImpl.ReevaluateIfNecessary(ILoggingSer
+vice loggingServiceForEvaluation, ProjectLoadSettings loadSettings, 
+EvaluationContext evaluationContext)
+   at Microsoft.Build.Evaluation.Project.ProjectImpl.Initialize(IDictionary`2 
+globalProperties, String toolsVersion, String subToolsetVersion, 
+ProjectLoadSettings loadSettings, EvaluationContext evaluationContext, Boolean 
+interactive)
+   at Microsoft.Build.Evaluation.Project..ctor(String projectFile, IDictionary`2
+globalProperties, String toolsVersion, String subToolsetVersion, 
+ProjectCollection projectCollection, ProjectLoadSettings loadSettings, 
+EvaluationContext evaluationContext, IDirectoryCacheFactory 
+directoryCacheFactory, Boolean interactive)
+   at Microsoft.Build.Evaluation.ProjectCollection.LoadProject(String fileName, 
+IDictionary`2 globalProperties, String toolsVersion)
+   at 
+Microsoft.UpgradeAssistant.Services.DefaultMsbuildProjectAccess..ctor(String 
+projectPath, ILogger logger, CancellationToken cancellationToken) in 
+D:\a\_work\1\s\src\msbuild\Services\Msbuild\DefaultMsbuildProjectAccess.cs:line 
+28
+   at 
+Microsoft.UpgradeAssistant.Cli.Slices.Services.Msbuild.MsbuildService.GetProject
+AccessAsync(String projectPath, Boolean isReadOnly, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Slices.Services.Project.ProjectService.CreateProj
+ectAsync(ISolution solution, String projectPath, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Slices.Services.Project.ProjectService.GetProject
+Async(ISolution solution, String projectPath, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Slices.Services.Project.ProjectService.GetProject
+ByPathAsync(ISolution solution, String projectPath, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Flow.Steps.Project.SourceProjectFlowStep.SelectSo
+urceProjectAsync(IFlowContext context, String projectPath, CancellationToken 
+cancellationToken)
+   at 
+Microsoft.UpgradeAssistant.Cli.Flow.Steps.Project.SourceProjectFlowStep.Validate
+UserInputAsync(IFlowContext context, CancellationToken cancellationToken)
+   at Spectre.Console.Flow.FlowRunner.RunAsync(CancellationToken 
+cancellationToken) in D:\a\_work\1\s\src\spectre.flow\Flow\FlowRunner.cs:line 83
+--- stderr ---
+Android project upgrade exit code: 0
