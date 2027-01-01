@@ -23,6 +23,44 @@ namespace ApexPost.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.IdempotencyKey", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uniqueidentifier");
+                    b.Property<Guid>("DeviceId").HasColumnType("uniqueidentifier");
+                    b.Property<string>("Actor").IsRequired().HasMaxLength(100).HasColumnType("nvarchar(100)");
+                    b.Property<string>("RequestHash").IsRequired().HasMaxLength(64).IsUnicode(false).HasColumnType("varchar(64)");
+                    b.Property<int>("StatusCode").HasColumnType("int");
+                    b.Property<string>("ContentType").HasMaxLength(200).HasColumnType("nvarchar(200)");
+                    b.Property<string>("Location").HasMaxLength(500).HasColumnType("nvarchar(500)");
+                    b.Property<byte[]>("Response").IsRequired().HasColumnType("varbinary(max)");
+                    b.Property<DateTime>("CreatedAtUtc").ValueGeneratedOnAdd().HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
+                    b.Property<string>("CreatedBy").IsRequired().ValueGeneratedOnAdd().HasMaxLength(100).HasColumnType("nvarchar(100)").HasDefaultValue("system");
+                    b.Property<DateTime?>("ModifiedAtUtc").HasColumnType("datetime2");
+                    b.HasKey("Id");
+                    b.ToTable("IdempotencyKeys");
+                });
+
+            modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.CounterIntake", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uniqueidentifier");
+                    b.Property<Guid>("IdempotencyKey").HasColumnType("uniqueidentifier");
+                    b.Property<Guid>("DeviceId").HasColumnType("uniqueidentifier");
+                    b.Property<string>("TrackingNumber").IsRequired().HasMaxLength(12).IsUnicode(false).HasColumnType("varchar(12)");
+                    b.Property<string>("Condition").IsRequired().HasMaxLength(20).HasColumnType("nvarchar(20)");
+                    b.Property<string>("Notes").IsRequired().HasMaxLength(2000).HasColumnType("nvarchar(2000)");
+                    b.Property<double?>("Latitude").HasColumnType("float");
+                    b.Property<double?>("Longitude").HasColumnType("float");
+                    b.Property<double?>("Accuracy").HasColumnType("float");
+                    b.Property<DateTime>("CapturedAt").HasColumnType("datetime2");
+                    b.Property<DateTime>("CreatedAtUtc").ValueGeneratedOnAdd().HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
+                    b.Property<string>("CreatedBy").IsRequired().ValueGeneratedOnAdd().HasMaxLength(100).HasColumnType("nvarchar(100)").HasDefaultValue("system");
+                    b.Property<DateTime?>("ModifiedAtUtc").HasColumnType("datetime2");
+                    b.HasKey("Id");
+                    b.HasIndex("IdempotencyKey").IsUnique();
+                    b.HasIndex("TrackingNumber");
+                    b.ToTable("Intakes");
+                });
+
             modelBuilder.Entity("ApexPost.Domain.Delivery.TrackedShipment", b =>
                 {
                     b.Property<Guid>("Id")

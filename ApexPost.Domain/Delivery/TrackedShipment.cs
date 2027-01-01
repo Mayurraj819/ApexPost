@@ -25,6 +25,7 @@ public sealed class TrackedShipment
     private static readonly TimeSpan ValidationTimeout = TimeSpan.FromMilliseconds(100);
 
     public Guid Id { get; private set; }
+    public byte[] RowVersion { get; private set; } = [];
     public string TrackingNumber { get; private set; } = "";
     public decimal WeightKg { get; private set; }
     public string RecipientName { get; private set; } = "";

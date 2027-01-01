@@ -53,7 +53,22 @@ public sealed class ShipmentsV2Controller(IShipmentApiService service) : Control
     [Authorize(Roles="Courier")]
     [HttpPatch("{trackingNumber:length(12)}/status", Name = "ChangeShipmentStatusV2"), Consumes("application/json"), EndpointSummary("Advance a shipment through its allowed status transitions")]
     [ProducesResponseType<ShipmentV2>(200)]
-    public async Task<ActionResult<ShipmentV2>> ChangeStatus(string trackingNumber, UpdateStatusRequest request, CancellationToken ct) => Ok(ResponseMapping.V2(await service.ChangeStatusAsync(trackingNumber, Enum.Parse<DeliveryStatus>(request.Status), ct)));
+    public async Task<ActionResult<ShipmentV2>> ChangeStatus(string trackingNumber, UpdateStatusRequest request, CancellationToken ct)
+    {
+        var version = Request.Headers["If-Match"].ToString().Trim('"');
+        try
+        {
+            var status = Enum.Parse<DeliveryStatus>(request.Status);
+            var result = string.IsNullOrEmpty(version)
+                ? await service.ChangeStatusAsync(trackingNumber, status, ct)
+                : await service.ChangeStatusWithVersionAsync(trackingNumber, status, version, ct);
+            return Ok(ResponseMapping.V2(result));
+        }
+        catch (ApexPost.Application.Exceptions.ConcurrencyConflictException) when (!string.IsNullOrEmpty(version))
+        {
+            return Conflict(new { detail = "Shipment changed on the server.", current = ResponseMapping.V2(await service.GetAsync(trackingNumber, ct)) });
+        }
+    }
     /// <summary>Delete a Created shipment.</summary>
     [Authorize(Roles="Admin")]
     [HttpDelete("{trackingNumber:length(12)}", Name = "DeleteShipmentV2"), EndpointSummary("Delete a Created shipment")]

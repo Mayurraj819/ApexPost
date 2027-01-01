@@ -16,7 +16,7 @@ public sealed class ShipmentApiService(ApexPostDbContext db, IUnitOfWork unitOfW
 {
     private Task<TrackedShipment?> Find(string tracking, CancellationToken ct) => db.Set<TrackedShipment>().SingleOrDefaultAsync(s => s.TrackingNumber == tracking, ct);
     private async Task<TrackedShipment> Required(string tracking, CancellationToken ct) => await Find(tracking, ct) ?? throw new ShipmentNotFoundException(tracking);
-    private static ShipmentView View(TrackedShipment s, ScanView? latest = null) => new(s.TrackingNumber, s.WeightKg, s.RecipientName, s.RecipientPhone, s.Address, s.City, s.Status, latest);
+    private static ShipmentView View(TrackedShipment s, ScanView? latest = null) => new(s.TrackingNumber, s.WeightKg, s.RecipientName, s.RecipientPhone, s.Address, s.City, s.Status, latest, Convert.ToBase64String(s.RowVersion));
     private static ScanView Scan(CourierScanRecord s, string tracking) => new(s.Id, tracking, s.ScanType, s.CourierId, s.Location, s.ScannedAtUtc, s.Notes);
     public async Task<ShipmentPage> ListAsync(int page, int pageSize, DeliveryStatus? status, string? city, CancellationToken ct)
     {
@@ -60,6 +60,16 @@ public sealed class ShipmentApiService(ApexPostDbContext db, IUnitOfWork unitOfW
     public async Task<ShipmentView> ChangeStatusAsync(string tracking, DeliveryStatus status, CancellationToken ct)
     {
         var s = await Required(tracking, ct);
+        s.ChangeStatus(status);
+        await unitOfWork.SaveChangesAsync(ct);
+        return await GetAsync(tracking, ct);
+    }
+
+    public async Task<ShipmentView> ChangeStatusWithVersionAsync(string tracking, DeliveryStatus status, string expectedVersion, CancellationToken ct)
+    {
+        var s = await Required(tracking, ct);
+        if (Convert.ToBase64String(s.RowVersion) != expectedVersion)
+            throw new ApexPost.Application.Exceptions.ConcurrencyConflictException("The shipment changed on the server.");
         s.ChangeStatus(status);
         await unitOfWork.SaveChangesAsync(ct);
         return await GetAsync(tracking, ct);

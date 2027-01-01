@@ -131,6 +131,8 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<IdempotencyMiddleware>();
+app.MapPost("/api/intakes", IntakeEndpoints.Create).RequireAuthorization().ExcludeFromDescription();
 // Keep the versioned shipment OpenAPI snapshot stable. Auth uses a partial typed client.
 app.MapPost("/api/v2/auth/login", BranchAccounts.Login)
     .AllowAnonymous().RequireRateLimiting("branch-login").ExcludeFromDescription();

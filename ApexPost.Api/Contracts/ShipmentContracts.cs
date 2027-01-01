@@ -121,7 +121,7 @@ public sealed record RecipientResponse(string Name, string Phone, string Address
 /// <summary>Contract for LatestScanResponse.</summary>
 public sealed record LatestScanResponse(string ScanType, string Location, DateTimeOffset ScannedAtUtc);
 /// <summary>Contract for ShipmentV2.</summary>
-public sealed record ShipmentV2(string TrackingNumber, decimal WeightKg, RecipientResponse Recipient, [property: JsonConverter(typeof(JsonStringEnumConverter<DeliveryStatus>))] DeliveryStatus Status, LatestScanResponse? LatestScan);
+public sealed record ShipmentV2(string TrackingNumber, decimal WeightKg, RecipientResponse Recipient, [property: JsonConverter(typeof(JsonStringEnumConverter<DeliveryStatus>))] DeliveryStatus Status, LatestScanResponse? LatestScan, string? RowVersion = null);
 /// <summary>A persisted courier scan, with its stable Part A identifier and UTC timestamp.</summary>
 public sealed record ScanResponse(string Id, string TrackingNumber, string ScanType, string CourierId, string Location, DateTimeOffset ScannedAtUtc, string Notes);
 /// <summary>Contract for PageResponse.</summary>
@@ -135,7 +135,7 @@ internal static class ResponseMapping
     /// <summary>Shipment API contract or supporting operation.</summary>
     public static ShipmentV1 V1(ShipmentView s) => new(s.TrackingNumber, s.WeightKg, s.RecipientName, s.RecipientPhone, s.Address, s.City, s.Status);
     /// <summary>Shipment API contract or supporting operation.</summary>
-    public static ShipmentV2 V2(ShipmentView s) => new(s.TrackingNumber, s.WeightKg, new(s.RecipientName, s.RecipientPhone, s.Address, s.City), s.Status, s.LatestScan is { } l ? new(l.ScanType.ToString(), l.Location, l.ScannedAtUtc) : null);
+    public static ShipmentV2 V2(ShipmentView s) => new(s.TrackingNumber, s.WeightKg, new(s.RecipientName, s.RecipientPhone, s.Address, s.City), s.Status, s.LatestScan is { } l ? new(l.ScanType.ToString(), l.Location, l.ScannedAtUtc) : null, s.RowVersion);
     /// <summary>Shipment API contract or supporting operation.</summary>
     public static ScanResponse Scan(ScanView s) => new(s.Id, s.TrackingNumber, s.ScanType.ToString(), s.CourierId, s.Location, s.ScannedAtUtc, s.Notes);
     /// <summary>Shipment API contract or supporting operation.</summary>
