@@ -19,18 +19,19 @@ public sealed class TokenStorageService
         catch { Clear(); throw new DeviceOperationException("Secure storage is unavailable. Sign in again."); }
     }
 
-    public async Task<BranchSession?> ReadAsync()
+    public async Task<BranchSession?> ReadAsync(bool allowExpired = false)
     {
         try
         {
             var json = await SecureStorage.Default.GetAsync(SessionKey);
             if (json is null) return null;
             var session = JsonSerializer.Deserialize<BranchSession>(json);
-            if (session is null || session.ExpiresAtUtc <= DateTimeOffset.UtcNow || string.IsNullOrWhiteSpace(session.AccessToken))
+            if (session is null || string.IsNullOrWhiteSpace(session.AccessToken))
             {
                 Clear();
                 return null;
             }
+            if (!allowExpired && session.ExpiresAtUtc <= DateTimeOffset.UtcNow) return null;
             return session;
         }
         catch { Clear(); return null; }

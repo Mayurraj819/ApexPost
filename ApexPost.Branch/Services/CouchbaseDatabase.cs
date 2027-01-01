@@ -8,6 +8,7 @@ namespace ApexPost.Branch;
 public sealed class CouchbaseDatabase : IDisposable
 {
     private readonly Database db;
+    private bool disposed;
     internal Collection Shipments { get; }
     internal Collection Intakes { get; }
     internal Collection Outbox { get; }
@@ -31,7 +32,12 @@ public sealed class CouchbaseDatabase : IDisposable
 
     private Collection Open(string name) => db.GetCollection(name) ?? db.CreateCollection(name);
     internal void Batch(Action action) => db.InBatch(action);
-    public void Dispose() => db.Dispose();
+    public void Dispose()
+    {
+        if (disposed) return;
+        disposed = true;
+        db.Dispose();
+    }
 }
 
 public sealed record PendingChange(Guid Id, string Owner, string Operation, string TrackingNumber, string Payload,
@@ -59,6 +65,7 @@ public interface IBranchRepository
     void Complete(PendingChange change, ShipmentV2? server);
     void ReplaceConflict(PendingChange original, PendingChange replacement);
     IReadOnlyList<IntakeRecord> Intakes();
+    void ImportLegacyIntakes(IEnumerable<IntakeRecord> items);
     IReadOnlyList<BranchNotification> Notifications();
     void SaveNotification(BranchNotification item);
     void MarkNotificationRead(string id);
@@ -173,6 +180,15 @@ public sealed class BranchRepository(CouchbaseDatabase database) : IBranchReposi
         {
             Remove(database.Outbox, original.Id.ToString("D"));
             SaveChange(replacement);
+        });
+    }
+    public void ImportLegacyIntakes(IEnumerable<IntakeRecord> items)
+    {
+        lock (gate) database.Batch(() =>
+        {
+            if (ReadMeta<bool>("week9-intakes-imported")) return;
+            foreach (var item in items) Save(database.Intakes, Guid.NewGuid().ToString("D"), item, item.TrackingNumber);
+            SaveMeta("week9-intakes-imported", true);
         });
     }
     public IReadOnlyList<IntakeRecord> Intakes() { lock (gate) return All<IntakeRecord>(database.Intakes); }

@@ -32,7 +32,7 @@ public partial class App : Application
         {
             if (restored) return;
             restored = true;
-            var session = await Tokens.ReadAsync();
+            var session = await Tokens.ReadAsync(allowExpired: !Offline.Online);
             if (session is not null) Enter($"{session.Username} · {session.Role}");
             try { await Tokens.DeviceIdAsync(); } catch (DeviceOperationException) { LogOut("Secure storage is unavailable. Sign in again."); }
             Offline.Start();
@@ -40,13 +40,23 @@ public partial class App : Application
         root.Resumed += (_, _) => _ = Offline.SendAsync();
         root.Destroying += (_, _) =>
         {
-            Notifications.Banner -= ShowBanner;
             bannerTimer?.Cancel();
-            Push.Dispose();
-            Offline.Dispose();
-            database.Dispose();
+            restored = false;
+#if WINDOWS
+            Shutdown();
+#endif
+            // On Android a destroyed Activity isn't necessarily a process shutdown.
+            // Keep the singleton alive for a recreated Window; OS releases it at process death.
         };
         return root;
+    }
+
+    internal void Shutdown()
+    {
+        Notifications.Banner -= ShowBanner;
+        Push.Dispose();
+        Offline.Dispose();
+        database.Dispose();
     }
 
     // Global in-app banner, including Windows. It is attached to the currently

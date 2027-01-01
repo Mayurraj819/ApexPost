@@ -40,7 +40,17 @@ public sealed class OfflineShipmentDataService : IShipmentDataService, IDisposab
         if (running || disposed) return;
         running = true;
         Connectivity.Current.ConnectivityChanged += ConnectivityChanged;
+        _ = ImportLegacyIntakesAsync();
         _ = SendAsync();
+    }
+    private async Task ImportLegacyIntakesAsync()
+    {
+        try
+        {
+            if (repository.ReadMeta<bool>("week9-intakes-imported")) return;
+            repository.ImportLegacyIntakes(await IntakeStore.Read());
+        }
+        catch { /* Original Week 9 JSON remains untouched for recovery. */ }
     }
     private void ConnectivityChanged(object? sender, ConnectivityChangedEventArgs e)
     {
@@ -115,7 +125,7 @@ public sealed class OfflineShipmentDataService : IShipmentDataService, IDisposab
 
     private async Task<PendingChange> NewChange(string operation, string tracking, object payload, string? version = null)
     {
-        var session = await tokens.ReadAsync() ?? throw Error(401, "Sign in again.");
+        var session = await tokens.ReadAsync(allowExpired: !Online) ?? throw Error(401, "Sign in again.");
         return new PendingChange(Guid.NewGuid(), session.Username, operation, tracking,
             await tokens.ProtectAsync(JsonSerializer.Serialize(payload, BranchRepository.Json)), DateTimeOffset.UtcNow, RowVersion: version);
     }

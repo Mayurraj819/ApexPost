@@ -39,4 +39,9 @@ public class MainApplication(IntPtr handle, JniHandleOwnership ownership) : Maui
         Couchbase.Lite.Support.Droid.Activate(this);
         return MauiProgram.CreateMauiApp();
     }
+    public override void OnTerminate()
+    {
+        if (Microsoft.Maui.Controls.Application.Current is App app) app.Shutdown();
+        base.OnTerminate();
+    }
 }

@@ -49,7 +49,7 @@ public sealed partial class CsvImportModel(IShipmentDataService service) : Scree
                 try
                 {
                     await Data.Save(row.Shipment!,false,ct);
-                    row.State="Created"; row.ReasonText="Created by API"; Succeeded++;
+                    row.State="Queued"; row.ReasonText="Saved locally; see Outbox for server result."; Succeeded++;
                 }
                 catch(ApiException ex) when(ex.StatusCode is 400 or 409)
                 {
@@ -67,13 +67,13 @@ public sealed partial class CsvImportModel(IShipmentDataService service) : Scree
                     row.ReasonText="Import stopped; verify shipment before retrying."; Failed++; throw;
                 }
                 Processed++; Progress=Total==0?0:(double)Processed/Total;
-                Result=$"{Processed} of {Total} processed · {Succeeded} created · {Failed} failed";
+                Result=$"{Processed} of {Total} processed · {Succeeded} queued · {Failed} failed";
             }
         }
         finally
         {
             ReadyCount=rows.Count(x=>x.Valid && x.State=="Ready");
-            Result=$"{Processed} of {Total} processed · {Succeeded} created · {Failed} failed · {ReadyCount} remaining";
+            Result=$"{Processed} of {Total} processed · {Succeeded} queued · {Failed} failed · {ReadyCount} remaining";
             ImportCommand.NotifyCanExecuteChanged();
         }
     },false);
@@ -84,12 +84,13 @@ public sealed partial class DayReportModel(IShipmentDataService service) : Scree
     public ObservableCollection<string> Summary { get; }=[];
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ExportCommand))] public partial int Count { get; set; }
     [ObservableProperty] public partial string SavedFile { get; set; }="";
-    protected override async Task LoadCore()
+    protected override Task LoadCore()
     {
         Records.Clear(); Summary.Clear();
         foreach(var record in App.Offline.IntakeRecords().Where(x=>x.ReceivedAt.LocalDateTime.Date==DateTime.Today).OrderBy(x=>x.ReceivedAt)) Records.Add(record);
         foreach(var group in Records.GroupBy(x=>x.Condition)) Summary.Add($"{group.Key}: {group.Count()}");
         Count=Records.Count;
+        return Task.CompletedTask;
     }
     private bool HasRecords()=>Count>0;
     [RelayCommand(CanExecute=nameof(HasRecords),AllowConcurrentExecutions=false,IncludeCancelCommand=true)]

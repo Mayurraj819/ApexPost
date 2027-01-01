@@ -1,4 +1,5 @@
 using Microsoft.Maui.Handlers;
+using Microsoft.Extensions.DependencyInjection;
 using CommunityToolkit.Maui;
 using Microsoft.Maui.LifecycleEvents;
 #if ANDROID && FIREBASE_CONFIGURED
