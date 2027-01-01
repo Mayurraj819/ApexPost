@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="ApexPost.Branch/ApexPost.Branch.csproj" />
+  <Project Path="ApexPost.Branch.Persistence.Tests/ApexPost.Branch.Persistence.Tests.csproj" />
   <Project Path="ApexPost.Admin/ApexPost.Admin.csproj" />
   <Project Path="ApexPost.Api.Tests/ApexPost.Api.Tests.csproj" />
   <Project Path="ApexPost.Api/ApexPost.Api.csproj" />

@@ -1,0 +1,36 @@
+Actual selected GitHub Actions console output (timestamps retained; not a physical-device test)
+
+API, SQL and Couchbase (job 164537907397)
+2027-01-01T11:51:49.4702326Z Build succeeded.
+2027-01-01T11:51:49.4709289Z     0 Warning(s)
+2027-01-01T11:51:49.4711200Z     0 Error(s)
+2027-01-01T11:52:44.7569535Z Passed!  - Failed:     0, Passed:    46, Skipped:     0, Total:    46, Duration: 13 s - ApexPost.Api.Tests.dll (net10.0)
+2027-01-01T11:52:52.6047136Z Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 1 s - ApexPost.Branch.Persistence.Tests.dll (net10.0)
+
+Windows MAUI (job 164537907410)
+2027-01-01T11:52:37.7224642Z Build succeeded.
+2027-01-01T11:52:37.7228229Z     0 Warning(s)
+2027-01-01T11:52:37.7228985Z     0 Error(s)
+
+Android MAUI (job 164537907074)
+2027-01-01T11:53:21.9408104Z Build succeeded.
+2027-01-01T11:53:21.9410549Z     0 Warning(s)
+2027-01-01T11:53:21.9412965Z     0 Error(s)
+2027-01-01T11:53:30.9421850Z Build succeeded.
+2027-01-01T11:53:30.9422481Z     0 Warning(s)
+2027-01-01T11:53:30.9433153Z     0 Error(s)
+
+Earlier unit tests (job 164538654536)
+2027-01-01T11:53:52.5737355Z Passed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 275 ms - ApexPost.UnitTests.dll (net10.0)
+
+Earlier Courier integrations (job 164538654597)
+2027-01-01T11:53:49.8898778Z Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 4 s - ApexPost.Courier.Integration.Tests.dll (net10.0)
+
+Earlier general integration (job 164538654480)
+2027-01-01T11:54:43.4332782Z Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 11 s - ApexPost.IntegrationTests.dll (net10.0)
+
+Earlier MVC and domain suite (job 164538654566)
+2027-01-01T11:54:51.7341803Z Passed!  - Failed:     0, Passed:    99, Skipped:     0, Total:    99, Duration: 42 s - ApexPost.Tests.dll (net10.0)
+
+Earlier BDD specs (job 164538654286)
+2027-01-01T11:55:02.1163345Z Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8, Duration: 21 s - ApexPost.Specs.dll (net10.0)

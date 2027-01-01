@@ -7,7 +7,7 @@ The screenshots, logs, timings, and recording must be generated from your own de
 - API build; apply migration; run `dotnet test ApexPost.Api.Tests --filter FullyQualifiedName~Week10OfflineTests`.
 - Branch Android build with your real local google-services.json; Branch Windows build without Firebase.
 - Save the actual console logs under this folder (do not claim a pass until a build succeeds).
-- The development workspace that prepared the implementation has no .NET SDK/MAUI workloads or local SQL Server and did not run these tests.
+- Automated API, isolated SQL Server, Couchbase Lite and MAUI build results are linked in [AUTOMATED-VERIFICATION.md](AUTOMATED-VERIFICATION.md). These are cloud/development tests, not personal device or personal SQL evidence.
 
 ## Screenshots and recording
 

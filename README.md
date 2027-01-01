@@ -340,7 +340,7 @@ AI usage note: ChatGPT/Codex was used for understanding concepts and assisting w
 **Repository:** https://github.com/Mayurraj819/ApexPost
 **Branch:** [week10-offline-push-migration](https://github.com/Mayurraj819/ApexPost/tree/week10-offline-push-migration)
 
-The Week 10 AI-assisted implementation draft adds local storage, outbox synchronization, the intake API, secure storage and Firebase client integration. It has not been built or tested in the development workspace because .NET/MAUI and SQL Server were unavailable. Parts D–F require the actual trainer-provided legacy source. Do not claim a completed submission before personal verification and migration are complete.
+The Week 10 AI-assisted implementation draft adds local storage, outbox synchronization, the intake API, secure storage and Firebase client integration. Automated verification runs on .NET 10 in the development workspace and GitHub Actions Windows runners with isolated SQL Server LocalDB databases. See [automated verification results](docs/week10/AUTOMATED-VERIFICATION.md). Automated tests are not a substitute for Android/Firebase or Windows runtime evidence. Parts D–F require the actual trainer-provided legacy source. Do not claim a completed submission before personal verification and migration are complete.
 
 ### Update and build on your Windows computer
 
@@ -351,7 +351,8 @@ git pull --ff-only origin week10-offline-push-migration
 dotnet tool restore
 dotnet ef database update --project ApexPost.Infrastructure --startup-project ApexPost.Api
 dotnet build ApexPost.Api
-dotnet test ApexPost.Api.Tests --filter FullyQualifiedName~Week10OfflineTests
+dotnet test ApexPost.Api.Tests
+dotnet test ApexPost.Branch.Persistence.Tests
 dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0
 ```
 

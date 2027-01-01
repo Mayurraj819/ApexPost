@@ -2,7 +2,7 @@
 
 Development branch: [week10-offline-push-migration](https://github.com/Mayurraj819/ApexPost/tree/week10-offline-push-migration), based on Week 9 master commit `b246192`.
 
-This is an AI-assisted implementation draft, not proof of a successful build or personal work. Real device, SQL Server and Firebase verification remain necessary. The trainer's separate legacy Courier source has not been supplied; Parts D–F are not claimed.
+This is an AI-assisted implementation. Automated API, isolated SQL Server, native Couchbase Lite and MAUI compilation checks are tracked in [automated verification results](docs/week10/AUTOMATED-VERIFICATION.md). Personal SQL Server, real device and Firebase evidence remain necessary. The trainer's separate legacy Courier source has not been supplied; Parts D–F are not claimed.
 
 ## Offline flow
 
