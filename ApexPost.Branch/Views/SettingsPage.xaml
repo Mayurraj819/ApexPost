@@ -13,6 +13,25 @@
                 <Label Text="Dispatch bag limit"/><Picker ItemsSource="{Binding Limits}" SelectedItem="{Binding BagLimit, Mode=TwoWay}"/>
                 <Label Text="API address" FontAttributes="Bold"/>
                 <Label Text="{x:Static local:Endpoint.Address}" LineBreakMode="CharacterWrap"/>
+                <Label Text="Device ID" FontAttributes="Bold"/>
+                <Label x:Name="DeviceSuffix"/>
+                <Label Text="Notifications" Style="{StaticResource Heading}"/>
+                <Label x:Name="FirebaseExplanation"/>
+                <VerticalStackLayout x:Name="FirebaseControls" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Firebase alerts" VerticalOptions="Center"/>
+                        <Switch x:Name="AlertsSwitch" Grid.Column="1" Toggled="AlertsToggled"/>
+                    </Grid>
+                    <Label x:Name="TokenSuffix" Text="Token: not registered"/>
+                    <Button Text="Copy token" Clicked="CopyToken" Style="{StaticResource Secondary}"/>
+                    <Label Text="Branch code"/>
+                    <Entry x:Name="BranchCodeEntry" Completed="BranchCodeCompleted"/>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Subscribe to branch topic" VerticalOptions="Center"/>
+                        <Switch x:Name="TopicSwitch" Grid.Column="1" Toggled="TopicToggled"/>
+                    </Grid>
+                </VerticalStackLayout>
+                <Label x:Name="FirebaseStatus" FontSize="13"/>
                 <Button Text="Sign out" Command="{Binding SignOutCommand}"/>
             </VerticalStackLayout>
         </ScrollView>

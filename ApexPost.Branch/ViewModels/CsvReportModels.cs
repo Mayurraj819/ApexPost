@@ -87,7 +87,7 @@ public sealed partial class DayReportModel(IShipmentDataService service) : Scree
     protected override async Task LoadCore()
     {
         Records.Clear(); Summary.Clear();
-        foreach(var record in (await IntakeStore.Read()).Where(x=>x.ReceivedAt.LocalDateTime.Date==DateTime.Today).OrderBy(x=>x.ReceivedAt)) Records.Add(record);
+        foreach(var record in App.Offline.IntakeRecords().Where(x=>x.ReceivedAt.LocalDateTime.Date==DateTime.Today).OrderBy(x=>x.ReceivedAt)) Records.Add(record);
         foreach(var group in Records.GroupBy(x=>x.Condition)) Summary.Add($"{group.Key}: {group.Count()}");
         Count=Records.Count;
     }

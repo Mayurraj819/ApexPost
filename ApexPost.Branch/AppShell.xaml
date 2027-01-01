@@ -15,6 +15,9 @@
     <FlyoutItem Title="New shipment" Route="new">
         <ShellContent x:Name="Slot2" Title="New shipment" Route="newHome"/>
     </FlyoutItem>
+    <FlyoutItem Title="Notifications" Route="notifications">
+        <ShellContent x:Name="Slot4" Title="Notifications" Route="notificationsHome"/>
+    </FlyoutItem>
     <FlyoutItem Title="Settings" Route="settings">
         <ShellContent x:Name="Slot3" Title="Settings" Route="settingsHome"/>
     </FlyoutItem>

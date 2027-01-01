@@ -373,3 +373,8 @@ ApexPost.Webbackup/
 *.dump
 .env
 .env.*
+
+# Week 10: real Firebase configuration and credentials
+**/google-services.json
+**/*firebase-adminsdk*.json
+**/service-account*.json

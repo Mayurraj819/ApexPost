@@ -37,6 +37,24 @@ public sealed partial class ShipmentsModel(IShipmentDataService service) : Scree
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(NextCommand)), NotifyCanExecuteChangedFor(nameof(PreviousCommand))]
     public partial int Number { get; set; } = 1;
     [ObservableProperty] public partial string Summary { get; set; } = "";
+    [ObservableProperty] public partial string OfflineState { get; set; } = "";
+    [ObservableProperty] public partial string Updated { get; set; } = "";
+    [RelayCommand] private Task SendNow() => App.Offline.SendAsync();
+    [RelayCommand] private Task Outbox() => Shell.Current.GoToAsync("outbox");
+    public void RefreshOfflineStatus()
+    {
+        OfflineState = $"Waiting to send ({App.Offline.Waiting}) · {(App.Offline.Online ? "Online" : "Offline")}";
+        Updated = App.Offline.LastUpdated is { } time ? $"Last updated: {time.LocalDateTime:g}" : "Last updated: not yet";
+    }
+    public void ReloadCached()
+    {
+        RefreshOfflineStatus();
+        if (!IsBusy && Data is OfflineShipmentDataService offline)
+        {
+            var status = Enum.TryParse<DeliveryStatus>(Filter, out var value) ? value : (DeliveryStatus?)null;
+            Apply(offline.CachedPage(Number, status, appliedCity), Filter, appliedCity);
+        }
+    }
     private string? appliedCity;
     private int total;
     protected override Task LoadCore() => Fetch(Number, Filter, appliedCity);
@@ -50,8 +68,18 @@ public sealed partial class ShipmentsModel(IShipmentDataService service) : Scree
     private async Task Fetch(int page, string filter, string? city)
     {
         var status = Enum.TryParse<DeliveryStatus>(filter, out var value) ? value : (DeliveryStatus?)null;
+        if (Data is OfflineShipmentDataService offline)
+        {
+            var cached = offline.CachedPage(page, status, city);
+            if (cached.Items.Count != 0) Apply(cached, filter, city);
+        }
         var result = await Data.List(page, status, city);
         if (page > 1 && result.Items.Count == 0) result = await Data.List(1, status, city);
+        Apply(result, filter, city);
+        RefreshOfflineStatus();
+    }
+    private void Apply(PageResponseOfShipmentV2 result, string filter, string? city)
+    {
         Items.Clear(); foreach (var row in result.Items) Items.Add(row);
         (Number, Filter, appliedCity, total) = (result.Page, filter, city, result.TotalCount);
         Summary = $"{Filter} · {total} results · Page {Number}";
@@ -65,14 +93,27 @@ public sealed partial class DetailsModel(IShipmentDataService service) : Screen(
     public ObservableCollection<ScanResponse> Scans { get; } = [];
     public ObservableCollection<IntakeRecord> Intakes { get; } = [];
     [ObservableProperty] public partial bool History { get; set; }
+    [ObservableProperty] public partial string Updated { get; set; } = "";
+    public void ReloadCached()
+    {
+        if (!IsBusy && !App.Offline.Online) Row = App.Offline.CachedShipment(tracking);
+        Updated = App.Offline.LastUpdated is { } time ? $"Last updated: {time.LocalDateTime:g}" : "Last updated: not yet";
+        if (!IsBusy)
+        {
+            Intakes.Clear();
+            foreach (var record in App.Offline.IntakeRecords().Where(x => x.TrackingNumber == tracking).OrderByDescending(x => x.ReceivedAt)) Intakes.Add(record);
+        }
+    }
     private string tracking = "";
     public void ApplyQueryAttributes(IDictionary<string, object> query) => tracking = Routes.Read(query, "trackingNumber", tracking);
     protected override async Task LoadCore()
     {
         if (string.IsNullOrEmpty(tracking)) return;
+        Row = App.Offline.CachedShipment(tracking);
         Row = await Data.Get(tracking);
+        Updated = App.Offline.LastUpdated is { } time ? $"Last updated: {time.LocalDateTime:g}" : "Last updated: not yet";
         Scans.Clear(); foreach (var scan in await Data.Scans(tracking)) Scans.Add(scan);
-        Intakes.Clear(); foreach (var record in (await IntakeStore.Read()).Where(x => x.TrackingNumber == tracking).OrderByDescending(x => x.ReceivedAt)) Intakes.Add(record);
+        Intakes.Clear(); foreach (var record in App.Offline.IntakeRecords().Where(x => x.TrackingNumber == tracking).OrderByDescending(x => x.ReceivedAt)) Intakes.Add(record);
     }
     [RelayCommand] private void Switch(string mode) => History = mode == "history";
     [RelayCommand] private Task BackToShipments() => Shell.Current.GoToAsync("..");

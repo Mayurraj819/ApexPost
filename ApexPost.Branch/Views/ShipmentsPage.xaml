@@ -18,6 +18,12 @@
         <VerticalStackLayout Grid.Row="2">
             <local:Feedback/>
             <Label Text="{Binding Summary}" TextColor="{DynamicResource Muted}"/>
+            <Label Text="{Binding Updated}" FontSize="12"/>
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <Label Text="{Binding OfflineState}" VerticalOptions="Center" FontSize="12"/>
+                <Button Grid.Column="1" Text="Send now" Command="{Binding SendNowCommand}" FontSize="12"/>
+                <Button Grid.Column="2" Text="Outbox" Command="{Binding OutboxCommand}" FontSize="12"/>
+            </Grid>
         </VerticalStackLayout>
         <AbsoluteLayout Grid.Row="3">
             <CollectionView Margin="0,0,0,60" ItemsSource="{Binding Items}" SelectionMode="None" AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All">

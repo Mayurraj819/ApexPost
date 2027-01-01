@@ -1,10 +1,17 @@
 using Microsoft.Maui.Handlers;
 using CommunityToolkit.Maui;
+using Microsoft.Maui.LifecycleEvents;
+#if ANDROID && FIREBASE_CONFIGURED
+using Plugin.Firebase.Core.Platforms.Android;
+#endif
 using ZXing.Net.Maui.Controls;
 namespace ApexPost.Branch;
 
 public static class MauiProgram
 {
+#if ANDROID && FIREBASE_CONFIGURED
+    private static bool firebaseInitialized;
+#endif
     public static MauiApp CreateMauiApp()
     {
         EntryHandler.Mapper.AppendToMapping("BranchEntry", (handler, _) =>
@@ -32,6 +39,24 @@ public static class MauiProgram
             handler.PlatformView.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(8);
 #endif
         });
-        return MauiApp.CreateBuilder().UseMauiApp<App>().UseMauiCommunityToolkit().UseBarcodeReader().Build();
+        var builder = MauiApp.CreateBuilder().UseMauiApp<App>().UseMauiCommunityToolkit().UseBarcodeReader();
+#if ANDROID && FIREBASE_CONFIGURED
+        builder.ConfigureLifecycleEvents(events => events.AddAndroid(android => android.OnCreate((activity, _) =>
+        {
+            if (firebaseInitialized) return;
+            CrossFirebase.Initialize(activity, () => Platform.CurrentActivity!);
+            firebaseInitialized = true;
+            App.Push.PlatformReady(activity);
+        })));
+#endif
+        builder.Services.AddSingleton<TokenStorageService>();
+        builder.Services.AddSingleton<CouchbaseDatabase>();
+        builder.Services.AddSingleton<IBranchRepository, BranchRepository>();
+        builder.Services.AddSingleton<NotificationService>();
+        builder.Services.AddSingleton<FirebasePushService>();
+        builder.Services.AddSingleton<ApiShipmentDataService>();
+        builder.Services.AddSingleton<OfflineShipmentDataService>();
+        builder.Services.AddSingleton<IShipmentDataService>(s => s.GetRequiredService<OfflineShipmentDataService>());
+        return builder.Build();
     }
 }

@@ -9,6 +9,7 @@ public partial class AppShell : Shell
         Slot1.ContentTemplate=new DataTemplate(typeof(ShipmentsPage));
         Slot2.ContentTemplate=new DataTemplate(typeof(FormPage));
         Slot3.ContentTemplate=new DataTemplate(typeof(SettingsPage));
+        Slot4.ContentTemplate=new DataTemplate(typeof(NotificationsPage));
         if(registered) return;
         Routing.RegisterRoute("shipment-details",typeof(DetailsPage));
         Routing.RegisterRoute("shipment-edit",typeof(FormPage));
@@ -21,6 +22,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("csv-import",typeof(CsvImportPage));
         Routing.RegisterRoute("branch-finder",typeof(BranchFinderPage));
         Routing.RegisterRoute("day-report",typeof(DayReportPage));
+        Routing.RegisterRoute("outbox",typeof(OutboxPage));
         registered=true;
     }
 }

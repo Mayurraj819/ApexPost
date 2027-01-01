@@ -172,7 +172,7 @@ public sealed partial class IntakeModel(IShipmentDataService service) : Screen(s
     [RelayCommand(CanExecute = nameof(CanSave), AllowConcurrentExecutions = false)]
     private Task Save() => Run(async () =>
     {
-        await IntakeStore.Add(new(TrackingNumber,Condition,Notes,PhotoPath,DateTimeOffset.Now,Fix));
+        await App.Offline.SaveIntakeAsync(new(TrackingNumber,Condition,Notes,PhotoPath,DateTimeOffset.Now,Fix));
         PhotoPath=""; await Shell.Current.GoToAsync("..");
     },false);
 }
@@ -233,8 +233,9 @@ public sealed partial class BranchFinderModel(IShipmentDataService service) : Sc
         Fix=null; Branches.Clear();
         Fix=await DeviceLocation.Get(Accuracy,ct);
         LocationStatus=$"Fix in {Fix.ElapsedMs:N0} ms · Accuracy {Fix.Accuracy:F0} m";
-        using var stream=await FileSystem.OpenAppPackageFileAsync("branches.json");
-        var branches=await JsonSerializer.DeserializeAsync<List<BranchLocation>>(stream,cancellationToken:ct) ?? [];
+        var branches = await App.Offline.BranchesAsync(ct);
+        if (App.Offline.BranchLocationsUpdated is { } updated)
+            LocationStatus += $" · Last updated: {updated.LocalDateTime:g}";
         var current=new Location(Fix.Latitude,Fix.Longitude);
         foreach(var row in branches.Select(b=>new BranchDistance(b,Location.CalculateDistance(current,new Location(b.Latitude,b.Longitude),DistanceUnits.Kilometers)*1000)).OrderBy(x=>x.Metres)) Branches.Add(row);
     },false);

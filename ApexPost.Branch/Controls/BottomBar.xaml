@@ -1,10 +1,11 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:ApexPost.Branch" x:Class="ApexPost.Branch.BottomBar" x:DataType="local:BottomBar" x:Name="Bar" Margin="4,10,4,6" MaximumWidthRequest="600">
     <Border Padding="5" StrokeShape="RoundRectangle 24">
-        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="3">
+        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="3">
             <Button Grid.Column="0" Text="Home" Padding="2" FontSize="12" Clicked="NavigateClicked" CommandParameter="dashboard"/>
             <Button Grid.Column="1" Text="Shipments" Padding="2" FontSize="12" Clicked="NavigateClicked" CommandParameter="shipments"/>
             <Button Grid.Column="2" Text="Scan" Padding="2" FontSize="12" Clicked="NavigateClicked" CommandParameter="scanner?purpose=find"/>
-            <Button Grid.Column="3" Text="Settings" Padding="2" FontSize="12" Clicked="NavigateClicked" CommandParameter="settings"/>
+            <Button Grid.Column="3" x:Name="Alerts" Text="Alerts" Padding="2" FontSize="12" Clicked="NavigateClicked" CommandParameter="notifications"/>
+            <Button Grid.Column="4" Text="Settings" Padding="2" FontSize="12" Clicked="NavigateClicked" CommandParameter="settings"/>
         </Grid>
     </Border>
 </ContentView>
