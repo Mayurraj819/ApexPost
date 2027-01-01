@@ -28,24 +28,31 @@ public interface IShipmentDataService
     Task Delete(string number);
 }
 
-public sealed class ApiShipmentDataService : IShipmentDataService
+public sealed class ApiShipmentDataService : IShipmentDataService, IDisposable
 {
-    private readonly HttpClient http = new(new HttpClientHandler { AllowAutoRedirect = false })
-    {
-        BaseAddress = new Uri(Endpoint.Address), Timeout = TimeSpan.FromSeconds(15)
-    };
+    internal HttpClient Http { get; }
+    private readonly TokenStorageService tokens;
     private readonly ApexPostClient client;
-    public ApiShipmentDataService() => client = new(http) { ReadResponseAsString = true };
+    public ApiShipmentDataService(TokenStorageService tokens)
+    {
+        this.tokens = tokens;
+        Http = new HttpClient(new AuthTokenHandler(tokens) { InnerHandler = new HttpClientHandler { AllowAutoRedirect = false } })
+        {
+            BaseAddress = new Uri(Endpoint.Address), Timeout = TimeSpan.FromSeconds(15)
+        };
+        client = new(Http) { ReadResponseAsString = true };
+    }
 
     public async Task<string> SignIn(string user, string password)
     {
         Clear();
         var session = await client.LoginAsync(user, password);
-        http.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
+        await tokens.StoreAsync(session);
         return session.Role;
     }
 
-    public void Clear() => http.DefaultRequestHeaders.Authorization = null;
+    public void Clear() => tokens.Clear();
+    public void Dispose() => Http.Dispose();
     public Task<PageResponseOfShipmentV2> List(int page, DeliveryStatus? status, string? city)
         => client.ListShipmentsV2Async(page, 10, status, city);
     public Task<ShipmentV2> Get(string number) => client.GetShipmentV2Async(number);
