@@ -2,7 +2,7 @@
 
 Development branch: [week10-offline-push-migration](https://github.com/Mayurraj819/ApexPost/tree/week10-offline-push-migration), based on Week 9 master commit `b246192`.
 
-This is an AI-assisted implementation. Automated API, isolated SQL Server, native Couchbase Lite and MAUI compilation checks are tracked in [automated verification results](docs/week10/AUTOMATED-VERIFICATION.md). Personal SQL Server, real device and Firebase evidence remain necessary. The trainer's separate legacy Courier source has not been supplied; Parts D–F are not claimed.
+This is an AI-assisted implementation. Automated API, isolated SQL Server, native Couchbase Lite and MAUI compilation checks are tracked in [automated verification results](docs/week10/AUTOMATED-VERIFICATION.md). Personal SQL Server, real device and Firebase evidence remain necessary. The supplied DeviceHub source was confirmed for migration, preserved and assessed; the Courier delivery-specific feature is an explicitly new adaptation, not present in that ZIP.
 
 ## Offline flow
 
@@ -77,4 +77,23 @@ Not all business data is encrypted: Couchbase Community Edition has no database 
 | FirebasePushService | Singleton | One Android registration and event subscription per app process. |
 | Branch pages and screen ViewModels | Existing per-page lifecycle | Retain the existing Week 9 page construction; page-specific listeners are detached on disappearance/unload. |
 
-Courier migration service lifetimes, package decisions and automated/manual analysis must be added **after reviewing the actual legacy repository**. The existing MAUI `ApexPost.Courier` in master is a separate previous-week project and has intentionally not been overwritten.
+### Migrated Courier registration lifetimes
+
+The separate app is `migration/ApexPost.Courier`. All registrations are in its `MauiProgram.cs`; pages and ViewModels receive dependencies by constructor.
+
+| Registration | Lifetime | Reason |
+|---|---|---|
+| IDeviceStore / DeviceStore | Singleton | Preserve the actual legacy in-memory device list across navigation. |
+| IDeliveryStore / DeliveryStore | Singleton | Load six embedded delivery rows once and keep delivered state across list/detail navigation. |
+| IDeviceInfoService / DeviceInfoService; IPlatformInfoService alias | Singleton, same instance | Stateless MAUI platform info; keep the legacy interface. |
+| IToastService / ToastService | Singleton | Stateless Toolkit toast wrapper; compiled for Android and Windows. |
+| IFileShareService / FileShareService | Singleton | Stateless MAUI Share wrapper; compiled for both platforms. |
+| INavigationService / ShellNavigationService | Singleton | One Shell route and alert adapter, no service locator. |
+| IAppSettings / AppSettings | Singleton | Wrap shared non-secret Preferences (launch count and last site). |
+| IUiDispatcher / MainThreadDispatcher | Singleton | Stateless MainThread adapter for native callbacks. |
+| IMessenger / WeakReferenceMessenger.Default | Singleton | Same messenger for both list and editor/detail, no strong references to recipients. |
+| DeliveryListPage + ViewModel; DeviceListPage + ViewModel | Singleton | One root tab each, keep list state; register/unregister recipients on appear/disappear and reload on return. |
+| DeliveryDetailsPage + ViewModel; AddDevicePage + ViewModel | Transient | Fresh editor/detail state per Shell navigation. |
+| AppShell and Func<AppShell> | Singleton | One root shell; factory delays creation until App resources have initialized. Registered in DI, not accessed from a page/VM. |
+
+The platform-service wrappers compile under `#if ANDROID || WINDOWS`; MAUI APIs supply the underlying platform implementation, so no custom renderers, handlers or platform service locators are needed. The migrated DeviceHub source uses ordinary Entry instead of its original bespoke renderer, as custom handlers are out of scope. The expected three Courier platform service interfaces did not exist in the actual ZIP, so they were introduced for the new delivery workflow. See [MIGRATION-ASSESSMENT.md](MIGRATION-ASSESSMENT.md). The pre-existing MAUI `ApexPost.Courier` in master is a separate previous-week project and remains intact.

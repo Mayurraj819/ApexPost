@@ -1,0 +1,8 @@
+  Determining projects to restore...
+  Restored D:\a\ApexPost\ApexPost\migration\ApexPost.Courier.Migration.Tests\ApexPost.Courier.Migration.Tests.csproj (in 4.49 sec).
+  ApexPost.Courier.Migration.Tests -> D:\a\ApexPost\ApexPost\migration\ApexPost.Courier.Migration.Tests\bin\Debug\net10.0\ApexPost.Courier.Migration.Tests.dll
+Test run for D:\a\ApexPost\ApexPost\migration\ApexPost.Courier.Migration.Tests\bin\Debug\net10.0\ApexPost.Courier.Migration.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: D:\a\ApexPost\ApexPost\TestResults\migration.trx
+
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 103 ms - ApexPost.Courier.Migration.Tests.dll (net10.0)

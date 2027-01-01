@@ -58,7 +58,7 @@ See the dedicated [full earlier-week regression workflow](https://github.com/May
 - Android installation and runtime behavior on the participant's own phone, permission/refusal behavior, Firebase configuration and real delivery/tap in all three states. Compiling the Firebase code does not validate FCM registration or live delivery.
 - Airplane mode, app process restart, reconnect/resume/send-now behavior, retry timings and real UI banners, unread count and permission states on the phone. Repository close/reopen tests validate local persistence only, not Android lifecycle or connectivity.
 - Windows Notifications UI runtime behavior and screenshot, physical platform SecureStorage/backup behavior, and participant's SQL Server screenshot.
-- The trainer-provided ApexPost Courier Xamarin.Forms migration (Parts D–F), actual participant decisions (Part G) and personal evidence (Part H). The DeviceHub sample previously supplied is not the specified Courier project; the source must be confirmed before migrating.
+- This run predates the confirmed DeviceHub-based migration. See [MIGRATION-ASSESSMENT.md](../../MIGRATION-ASSESSMENT.md) for the separate migration verification. Actual participant decisions (Part G) and personal evidence (Part H) remain outstanding.
 - The Firebase notification+data background history cannot guarantee persistence of an untouched system notification until it is tapped; see the design note.
 
 No personal device screenshot, recording, timing measurement or no-AI declaration has been fabricated. No real Firebase config, credentials, FCM or access tokens were supplied for these automated checks.

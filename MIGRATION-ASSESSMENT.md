@@ -78,3 +78,68 @@ Counts below are actual executable uses or XAML elements/attributes, not comment
 | FormsAppCompatActivity | MauiAppCompatActivity, MauiApplication and MauiProgram |
 
 The baseline must remain unchanged. UA results and the manual comparison will be appended after the actual run; no outputs or elapsed times are predicted.
+
+## E-1 to E-3: actual Upgrade Assistant result
+
+Automated branch: [week10-ua-automated](https://github.com/Mayurraj819/ApexPost/tree/week10-ua-automated). Its source starts from the preserved input commit. It contains actual unchanged tool results/logs; the manual branch does not edit the legacy input.
+
+The first [Windows run](https://github.com/Mayurraj819/ApexPost/actions/runs/53139917085) installed Upgrade Assistant 1.0.518 (reported version 1.0.518.26217), then attempted the solution using a relative path. It reported `Project path is invalid` and did not modify any source. The original output is also retained as `upgrade-assistant-initial-log.txt`.
+
+The [second Windows run](https://github.com/Mayurraj819/ApexPost/actions/runs/53140476502) used the full absolute solution path and LTS target, then the actual Android csproj with `--targetFramework net10.0-android`. The tool rejected the solution and raised `Microsoft.Build.Exceptions.InvalidProjectFileException` when evaluating the Android project because the Xamarin.Android targets were missing. The CLI returned exit code 0 even though it printed those errors; this was not treated as successful conversion. The legacy source diff/stat are empty (0 modified files) because the tool stopped before it could write project/source changes. There were no package, project-format, TFM, C# namespace or XAML namespace modifications by the tool. The untouched result and logs are preserved as a single result commit per attempt, including [the final result](https://github.com/Mayurraj819/ApexPost/commit/47e45f8).
+
+Actual files (copied from the automated branch, not reconstructed):
+
+- [upgrade-assistant-log.txt](docs/week10/upgrade-assistant-log.txt) — retry, full console output
+- [upgrade-assistant-diff-stat.txt](docs/week10/upgrade-assistant-diff-stat.txt) and [upgrade-assistant-diff.txt](docs/week10/upgrade-assistant-diff.txt) — empty as no source changes
+- [build-automated.txt](docs/week10/build-automated.txt)
+- [upgrade-assistant-initial-log.txt](docs/week10/upgrade-assistant-initial-log.txt)
+- [build-automated-initial.txt](docs/week10/build-automated-initial.txt)
+
+The subsequent `dotnet build legacy/DeviceHub.Legacy/DeviceHub.Legacy.sln` finished with **7 errors, 1 warning** (exit code 1). Both attempts gave the same diagnostic counts; the MSBuild summary, rather than duplicated console lines, is authoritative. Grouping the first 20 (only 7 distinct build errors):
+
+| Code | Count | Meaning |
+|---|---:|---|
+| MSB4019 | 1 | Legacy Xamarin.Android import not present in .NET 10 SDK. |
+| CS8618 | 6 | Five non-nullable DeviceItem properties and the PropertyChanged event are not initialized; repository nullable/warnings-as-errors settings are active. |
+| NU1503 (warning) | 1 | Android restore skipped due to missing/invalid legacy targets. |
+
+The .NET SDK and MAUI workloads are installed on the Windows runner, but Xamarin support is no longer installed. The manual route is therefore the completed source conversion.
+
+## E-4: Automated vs manual
+
+Full source project files: [automated shared project](https://github.com/Mayurraj819/ApexPost/blob/week10-ua-automated/legacy/DeviceHub.Legacy/DeviceHub.Legacy/DeviceHub.Legacy.csproj), [automated Android project](https://github.com/Mayurraj819/ApexPost/blob/week10-ua-automated/legacy/DeviceHub.Legacy/DeviceHub.Legacy.Android/DeviceHub.Legacy.Android.csproj), [manual project](migration/ApexPost.Courier/ApexPost.Courier.csproj).
+
+| Automated/shared and head as left by tool | Manual single project |
+|---|---|
+| `<Project Sdk="Microsoft.NET.Sdk">` (shared); classic ToolsVersion 15.0 Android | `<Project Sdk="Microsoft.NET.Sdk">` |
+| `<TargetFramework>netstandard2.0</TargetFramework>` + `<TargetFrameworkVersion>v13.0</TargetFrameworkVersion>` | `<TargetFrameworks>net10.0-android;net10.0-windows10.0.19041.0</TargetFrameworks>` |
+| `<OutputType>Library</OutputType>` in Android head, explicit legacy Xamarin targets import | `<OutputType>Exe</OutputType>`, `<UseMaui>true</UseMaui>`, `<SingleProject>true</SingleProject>` |
+| Xamarin.Forms 5.0.0.2662, Xamarin.Essentials 1.8.1 | Microsoft.Maui.Controls workload version, CommunityToolkit.Maui 13.0.0, CommunityToolkit.Mvvm 8.4.0 |
+| AndroidManifest package and version code 1, version 1.0 | `ApplicationId=com.example.devicehub.legacy`, ApplicationVersion=2, ApplicationDisplayVersion=2.0 |
+| Separate Android resources and explicit Compile items | MauiIcon, MauiSplashScreen, MauiFont, MauiImage patterns and SDK default source inclusion, Platforms/Android and Platforms/Windows |
+| No delivery JSON | EmbeddedResource deliveries.json, six newly authored fictional deliveries |
+
+The single project uses the confirmed source's package identity to represent an upgrade, not the unrelated root Courier app's identity. The original sample contained no font asset; the MauiFont wildcard supports future fonts without inventing an unused asset. The migrated app reuses ApexPost branding. Continued with the manual conversion because the actual automated tool stopped.
+
+## E-5 and F: migrated source checks and behavior
+
+- `git grep -n 'Xamarin\.' -- 'migration/**/*.cs' 'migration/**/*.csproj'` produces no matches (exit 1).
+- `git grep -nE 'using Xamarin\.|DependencyService\.(Get|Register)|\[assembly: (Xamarin\.Forms\.)?Dependency' -- 'migration/**/*.cs'` produces no matches (exit 1).
+- `git grep -nE 'xmlns="http://xamarin.com/schemas/2014/forms"' -- 'migration/**/*.xaml'` produces no matches (exit 1). Shared MAUI XAML uses 2021/maui. The Windows native WinUI bootstrap necessarily retains its native 2006 presentation namespace.
+- The unscoped `git grep -n "Xamarin\."` includes the preserved legacy source and documentation describing Xamarin; it should not be interpreted as Xamarin dependencies in the converted source.
+- Three new platform services registered in MauiProgram, plus original IPlatformInfoService interface alias: device info wraps DeviceInfo, toast wraps CommunityToolkit.Maui Toast, and file/share service wraps MAUI Share. The actual legacy platform service has been replaced. Services are compiled for Android and Windows using conditional compilation. Source-level direct Xamarin packages are absent.
+- The original device feature is migrated: model and store retained, replaced hand-written INPC with ObservableObject, Entry replaces bespoke renderer (out of scope), transformed list and add pages to CollectionView/RefreshView, Border and Grid, Shell navigation, main-thread dispatcher and Preferences. Device details remain an alert. No original renderer was recreated.
+- Courier extension: embedded six fictional deliveries, list/refresh, details, mark delivered, share summary. The in-memory singleton preserves delivered state when navigating; app restart resets the fictional delivery list, consistent with the original sample's in-memory store.
+- Singleton and transient lifetime rationale: [WEEK10-DESIGN.md](WEEK10-DESIGN.md). Both root list ViewModels unregister weak-messenger recipients in OnDisappearing and reload on return; new detail/add pages use fresh transient ViewModels.
+
+## Automated tests and builds
+
+[Migration workflow](https://github.com/Mayurraj819/ApexPost/actions/runs/53140372895) — the test project links actual migrated model, repository and viewmodel code. Four tests passed; the toast, native Share and navigation calls use fakes to assert the service requests. This is not a physical Android/Windows runtime demonstration or proof that a native share sheet appeared.
+
+| Automated migration verification | Result |
+|---|---|
+| Manual Android .NET 10 build | 0 warnings, 0 errors ([build-final.txt](docs/week10/build-final.txt)) |
+| Manual Windows .NET 10 build | 0 warnings, 0 errors ([build-final-windows.txt](docs/week10/build-final-windows.txt)) |
+| Migration tests | 4 passed, 0 failed, 0 skipped ([migration-tests.txt](docs/week10/migration-tests.txt)) |
+
+Verified code: [c9017d1](https://github.com/Mayurraj819/ApexPost/commit/c9017d1357af841cd63b077ae318cd2d8a3f0bfe). The build logs are the respective actual GitHub Actions console step output, with transport timestamps removed. This adds four distinct tests to the previous 216, for 220 passed across the two verified sets. The physical-phone runtime, native share sheet demonstration and personal evidence remain unverified. All tests were AI-assisted; no personal decisions or no-AI declaration are claimed.

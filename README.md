@@ -340,7 +340,7 @@ AI usage note: ChatGPT/Codex was used for understanding concepts and assisting w
 **Repository:** https://github.com/Mayurraj819/ApexPost
 **Branch:** [week10-offline-push-migration](https://github.com/Mayurraj819/ApexPost/tree/week10-offline-push-migration)
 
-The Week 10 AI-assisted implementation draft adds local storage, outbox synchronization, the intake API, secure storage and Firebase client integration. Automated verification runs on .NET 10 in the development workspace and GitHub Actions Windows runners with isolated SQL Server LocalDB databases. See [automated verification results](docs/week10/AUTOMATED-VERIFICATION.md). Automated tests are not a substitute for Android/Firebase or Windows runtime evidence. Parts D–F require the actual trainer-provided legacy source. Do not claim a completed submission before personal verification and migration are complete.
+The Week 10 AI-assisted implementation draft adds local storage, outbox synchronization, the intake API, secure storage and Firebase client integration. Automated verification runs on .NET 10 in the development workspace and GitHub Actions Windows runners with isolated SQL Server LocalDB databases. See [automated verification results](docs/week10/AUTOMATED-VERIFICATION.md). Automated tests are not a substitute for Android/Firebase or Windows runtime evidence. Parts D–F use the supplied DeviceHub Xamarin.Forms ZIP as confirmed by the participant; see the source mismatch and conversion assessment below. Personal verification remains required.
 
 ### Update and build on your Windows computer
 
@@ -373,6 +373,23 @@ adb reverse tcp:5278 tcp:5278
 
 Run the API using the local Debug USB setup documented earlier; use disposable training accounts only. Deploy to your physical phone in Visual Studio. On Settings, turn alerts on, grant permission, enter your branch code and verify the topic subscription. Copy the device token only into the Firebase Console's Send test message field (never screenshot the full token). Send a Console notification containing a title and body. Under custom data include `trackingNumber` for shipment routing, `messageId` (unique per Console send), and matching `title` and `body` for the background tap history. Omit trackingNumber to route to Notifications. A notification shade item received in the background or when closed becomes visible to the app on tap. Test foreground, background and closed explicitly.
 
-### Verification and remaining migration
+### Legacy migration (Parts D–F)
 
-See [WEEK10-DESIGN.md](WEEK10-DESIGN.md), [personal evidence checklist](docs/week10/EVIDENCE-CHECKLIST.md) and [migration blocker](docs/week10/MIGRATION-BLOCKER.md). The user must provide the genuine `apexpost-courier-legacy` repository, run the Upgrade Assistant on actual source, personally capture the device evidence and write decisions from actual measurements. This README records AI assistance honestly; no signed no-AI statement has been created.
+The confirmed input is `DeviceHub.Legacy_XamarinForms_Sample.zip`, preserved under [legacy/DeviceHub.Legacy](legacy/DeviceHub.Legacy). It contains the original four-device list/add feature, not the Courier deliveries described in the brief. The manual single-project .NET MAUI 10 app [migration/ApexPost.Courier](migration/ApexPost.Courier) preserves that DeviceHub feature and adds the explicitly new six-delivery workflow with **Mark as delivered** and **Share summary**. It is intentionally separate from the older root Courier app. The application ID is retained from the actual Xamarin sample (`com.example.devicehub.legacy`) with version 2.0.
+
+- [Actual source assessment](MIGRATION-ASSESSMENT.md)
+- [Upgrade Assistant branch](https://github.com/Mayurraj819/ApexPost/tree/week10-ua-automated) and actual logs in its `docs/week10`.
+- [Migration solution](migration/ApexPost.Courier.Migration.slnx)
+
+```powershell
+dotnet workload install maui-android maui-windows
+dotnet build migration/ApexPost.Courier/ApexPost.Courier.csproj -p:CourierBuildTarget=net10.0-android -f net10.0-android
+dotnet build migration/ApexPost.Courier/ApexPost.Courier.csproj -p:CourierBuildTarget=net10.0-windows10.0.19041.0 -f net10.0-windows10.0.19041.0
+dotnet test migration/ApexPost.Courier.Migration.Tests
+```
+
+Start the migrated app in Visual Studio (Android or Windows). The Deliveries tab loads the six fictional deliveries. Select one, mark it delivered, go back and confirm the status; open Share summary to invoke the native share sheet. The Devices tab preserves the legacy device list, pull to refresh, details alert and add-device validation. Both stores are in-memory, and no login or backend is needed.
+
+### Personal verification
+
+See [WEEK10-DESIGN.md](WEEK10-DESIGN.md) and [personal evidence checklist](docs/week10/EVIDENCE-CHECKLIST.md). Personal phone, Firebase, Windows screenshot, SQL Server evidence, measurements and decisions remain the participant's own work. This README records AI assistance honestly; no signed no-AI statement has been created.

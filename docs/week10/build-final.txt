@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored D:\a\ApexPost\ApexPost\migration\ApexPost.Courier\ApexPost.Courier.csproj (in 26.28 sec).
+  ApexPost.Courier -> D:\a\ApexPost\ApexPost\migration\ApexPost.Courier\bin\Debug\net10.0-android\ApexPost.Courier.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:33.84

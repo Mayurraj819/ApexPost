@@ -1,0 +1,75 @@
+Command: dotnet tool install --tool-path ... upgrade-assistant (latest available)
+You can invoke the tool using the following command: upgrade-assistant
+Tool 'upgrade-assistant' (version '1.0.518') was successfully installed.
+Tool installation exit code: 0
+Initializing and loading extensions...
+1.0.518.26217
+[38;5;11mDESCRIPTION:[0m
+Upgrade project or its features. This command lets you pick upgrade options and 
+guides through upgrade process.
+
+[38;5;11mUSAGE:[0m
+    upgrade-assistant [4mupgrade[0m [38;5;7m[APPLICATION][0m [38;5;8m[OPTIONS][0m
+
+[38;5;11mEXAMPLES:[0m
+    upgrade-assistant [38;5;8mupgrade <PROJECT_PATH>[0m
+    upgrade-assistant [38;5;8mupgrade <PROJECT_PATH> --operation Inplace [0m
+[38;5;8m--targetFramework net6.0[0m
+    upgrade-assistant [38;5;8mupgrade <PROJECT_PATH> --operation SideBySide [0m
+[38;5;8m--targetFramework LTS --destination <NEW_PROJECT_NAME_OR_PATH>[0m
+
+[38;5;11mARGUMENTS:[0m
+    [38;5;8m[APPLICATION][0m    The path to source project(s), solution or folder to be    
+                     upgraded                                                   
+
+[38;5;11mOPTIONS:[0m
+    -h, --help                                  Prints help information         
+    -e, --extensions [38;5;7m<EXTENSIONSDIR>[0m            List of directories separated by
+                                                ';' and containing              
+                                                extension.json file with        
+                                                additional extensibility        
+                                                assemblies                      
+    -c, --config [38;5;7m<CONFIG>[0m                       Config file to customize        
+                                                analysis (select binaries, add  
+                                                or modify analysis rules)       
+        --non-interactive                       When specified, it would only   
+                                                use arguments specified in      
+                                                command line and not ask        
+                                                questions. If any required piece
+                                                of data missing it would stop   
+                                                and print an error message      
+    -o, --operation [38;5;7m<OPERATION>[0m                 Type of upgrade operation       
+                                                (Inplace, SideBySide etc)       
+    -f, --targetFramework [38;5;7m<TARGET_FRAMEWORK>[0m    Target framework to which source
+                                                project should be upgraded. It  
+                                                could be a full or short        
+                                                framework name or one of        
+                                                following values: LTS, STS,     
+                                                PREVIEW                         
+    -d, --destination [38;5;7m<DESTINATION>[0m             Upgrade destination when        
+                                                applicable. In case of          
+                                                SideBySide upgrade it could be a
+                                                new project name or existing    
+                                                project path                    
+    -t, --template [38;5;7m<TEMPLATE>[0m                   Project template to use to      
+                                                create a new target project in  
+                                                SideBySide upgrade              
+
+Command: upgrade-assistant upgrade DeviceHub.Legacy.sln --non-interactive --operation Inplace
+--- stdout ---
+Initializing and loading extensions...
+[38;5;215mTelemetry[0m
+
+Upgrade Assistant collects usage data in order to help us improve your 
+experience. The data is collected by Microsoft and shared with the community. 
+You can opt-out of telemetry by setting the 
+DOTNET_UPGRADEASSISTANT_TELEMETRY_OPTOUT environment variable to '1' or 'true' 
+using your favorite shell.
+
+Read more about Upgrade Assistant telemetry: 
+https://aka.ms/upgrade-assistant-telemetry
+Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
+
+Project path is invalid 'DeviceHub.Legacy.sln'.
+--- stderr ---
+Upgrade Assistant exit code: 0
