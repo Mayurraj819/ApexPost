@@ -1,0 +1,57 @@
+name: Week 10 manual MAUI migration verification
+on:
+  push:
+    branches: [week10-offline-push-migration]
+    paths: ['migration/**', '.github/workflows/week10-migration-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test migrated production models and viewmodels
+        shell: pwsh
+        run: |
+          dotnet test migration/ApexPost.Courier.Migration.Tests --nologo --logger "trx;LogFileName=migration.trx" --results-directory TestResults 2>&1 | Tee-Object migration-tests.txt
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-tests
+          path: |
+            migration-tests.txt
+            TestResults/
+  builds:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            workload: maui-android
+            framework: net10.0-android
+          - platform: windows
+            workload: maui-windows
+            framework: net10.0-windows10.0.19041.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet workload install ${{ matrix.workload }}
+      - name: Compile migrated single project
+        shell: pwsh
+        run: |
+          dotnet build migration/ApexPost.Courier/ApexPost.Courier.csproj -p:CourierBuildTarget=${{ matrix.framework }} -f ${{ matrix.framework }} --nologo 2>&1 | Tee-Object build-final-${{ matrix.platform }}.txt
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-${{ matrix.platform }}-build
+          path: build-final-${{ matrix.platform }}.txt

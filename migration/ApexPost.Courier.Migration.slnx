@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ApexPost.Courier/ApexPost.Courier.csproj" />
+  <Project Path="ApexPost.Courier.Migration.Tests/ApexPost.Courier.Migration.Tests.csproj" />
+</Solution>

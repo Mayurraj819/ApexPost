@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:ApexPost.Courier.Migrated.ViewModels"
+    xmlns:m="clr-namespace:ApexPost.Courier.Migrated.Models"
+    x:Class="ApexPost.Courier.Migrated.Views.DeliveryListPage" x:DataType="vm:DeliveryListViewModel" Title="{Binding Title}">
+    <Grid Padding="16" RowDefinitions="Auto,Auto,*" RowSpacing="10">
+        <Label Text="Today's deliveries" Style="{StaticResource TitleLabel}" />
+        <Label Grid.Row="1" Text="{Binding Summary}" TextColor="#56657A" />
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Deliveries}" SelectionMode="Single" SelectionChanged="OnSelected">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:Delivery">
+                        <Border BackgroundColor="White" Stroke="#D9E2EC" StrokeShape="RoundRectangle 10" Margin="0,5" Padding="14">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding TrackingNumber}" TextColor="#17365D" FontAttributes="Bold" />
+                                    <Label Text="{Binding Recipient}" TextColor="#25364A" />
+                                    <Label Text="{Binding Address}" TextColor="#56657A" FontSize="12" />
+                                    <Label Text="{Binding Route}" TextColor="#56657A" FontSize="12" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding Status}" TextColor="{Binding Status, Converter={StaticResource StatusToColor}}" VerticalOptions="Center" FontAttributes="Bold" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

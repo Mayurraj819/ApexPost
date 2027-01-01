@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:ApexPost.Courier.Migrated.ViewModels"
+    xmlns:m="clr-namespace:ApexPost.Courier.Migrated.Models"
+    x:Class="ApexPost.Courier.Migrated.Views.DeviceListPage" x:DataType="vm:DeviceListViewModel"
+    Title="{Binding Title}">
+    <ContentPage.ToolbarItems><ToolbarItem Text="Add" Command="{Binding AddDeviceCommand}" /></ContentPage.ToolbarItems>
+    <Grid Padding="16" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+        <Label Text="Company devices" Style="{StaticResource TitleLabel}" />
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Devices}" SelectionMode="Single" SelectionChanged="OnSelected">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:DeviceItem">
+                        <Border Margin="0,5" Padding="12" Stroke="#D9E2EC" StrokeShape="RoundRectangle 10" BackgroundColor="White">
+                            <Grid ColumnDefinitions="6,*,Auto" ColumnSpacing="12">
+                                <BoxView Color="{Binding Status, Converter={StaticResource StatusToColor}}" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="{Binding AssetTag}" FontAttributes="Bold" TextColor="#17365D" />
+                                    <Label Text="{Binding Name}" TextColor="#25364A" />
+                                    <Label Text="{Binding Summary}" TextColor="#56657A" FontSize="12" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Text="{Binding Status}" VerticalOptions="Center" TextColor="{Binding Status, Converter={StaticResource StatusToColor}}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+        <Label Grid.Row="2" Text="{Binding FooterText}" TextColor="#56657A" FontSize="12" HorizontalOptions="Center" />
+    </Grid>
+</ContentPage>

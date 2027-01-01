@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CourierBuildTarget)' != ''">$(CourierBuildTarget)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ApexPost.Courier.Migrated</RootNamespace>
+    <AssemblyName>ApexPost.Courier</AssemblyName>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+    <ApplicationTitle>ApexPost Courier</ApplicationTitle>
+    <!-- Keep the actual input's identity and increment the version. It is a separate app from the week-4 Courier. -->
+    <ApplicationId>com.example.devicehub.legacy</ApplicationId>
+    <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-android'))">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</TargetPlatformMinVersion>
+    <MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="CommunityToolkit.Maui" Version="13.0.0" />
+    <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#075C52" />
+    <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#075C52" BaseSize="128,128" />
+    <MauiFont Include="Resources/Fonts/*" />
+    <MauiImage Include="Resources/Images/*" />
+    <EmbeddedResource Include="Resources/Raw/deliveries.json" LogicalName="ApexPost.Courier.deliveries.json" />
+  </ItemGroup>
+</Project>
