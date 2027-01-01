@@ -30,6 +30,9 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $false
           $docs = (Resolve-Path docs/week10).Path
           $log = Join-Path $docs 'upgrade-assistant-log.txt'
+          Copy-Item $log (Join-Path $docs 'upgrade-assistant-initial-log.txt')
+          Copy-Item (Join-Path $docs 'build-automated.txt') (Join-Path $docs 'build-automated-initial.txt')
+          $env:DOTNET_UPGRADEASSISTANT_TELEMETRY_OPTOUT = '1'
           $dir = Join-Path $env:RUNNER_TEMP 'upgrade-assistant'
           "Command: dotnet tool install --tool-path ... upgrade-assistant (latest available)" | Set-Content $log
           dotnet tool install --tool-path $dir upgrade-assistant 2>&1 | Tee-Object -FilePath $log -Append
@@ -42,7 +45,8 @@ jobs:
             $help | Tee-Object -FilePath $log -Append
             Push-Location legacy/DeviceHub.Legacy
             try {
-              $argsList = @('upgrade', 'DeviceHub.Legacy.sln')
+              $solutionPath = (Resolve-Path 'DeviceHub.Legacy.sln').Path
+              $argsList = @('upgrade', $solutionPath, '--targetFramework','LTS')
               if ($help -match '--non-interactive') { $argsList += '--non-interactive' }
               if ($help -match '--operation') { $argsList += @('--operation','Inplace') }
               if ($help -match '--entry-point') { $argsList += @('--entry-point','DeviceHub.Legacy.Android') }
@@ -51,7 +55,7 @@ jobs:
               $stderr = Join-Path $env:RUNNER_TEMP 'ua.stderr.txt'
               $stdin = Join-Path $env:RUNNER_TEMP 'ua.stdin.txt'
               Set-Content -Path $stdin -Value ''
-              $process = Start-Process -FilePath $exe -ArgumentList $argsList -PassThru -NoNewWindow -RedirectStandardInput $stdin -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+              $process = Start-Process -FilePath $exe -ArgumentList $argsList -WorkingDirectory (Get-Location).Path -PassThru -NoNewWindow -RedirectStandardInput $stdin -RedirectStandardOutput $stdout -RedirectStandardError $stderr
               if (-not $process.WaitForExit(240000)) {
                 & taskkill /PID $process.Id /T /F
                 $process.WaitForExit()
@@ -62,7 +66,19 @@ jobs:
               '--- stderr ---' | Add-Content $log
               if (Test-Path $stderr) { Get-Content $stderr | Tee-Object -FilePath $log -Append }
               "Upgrade Assistant exit code: $($process.ExitCode)" | Tee-Object -FilePath $log -Append
-              # The underlying tool can write additional logs; preserve all of its source changes.
+              # If the entire solution could not be converted, try the actual Xamarin.Android entry project.
+              if (-not (git status --porcelain -- .)) {
+                $androidProject = (Resolve-Path 'DeviceHub.Legacy.Android/DeviceHub.Legacy.Android.csproj').Path
+                $argsList = @('upgrade', $androidProject, '--non-interactive','--operation','Inplace','--targetFramework','net10.0-android')
+                "Command: upgrade-assistant $($argsList -join ' ')" | Tee-Object -FilePath $log -Append
+                $process = Start-Process -FilePath $exe -ArgumentList $argsList -WorkingDirectory (Get-Location).Path -PassThru -NoNewWindow -RedirectStandardInput $stdin -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+                if (-not $process.WaitForExit(240000)) { & taskkill /PID $process.Id /T /F; $process.WaitForExit(); 'Android project upgrade timed out.' | Add-Content $log }
+                '--- stdout ---' | Add-Content $log
+                if (Test-Path $stdout) { Get-Content $stdout | Tee-Object -FilePath $log -Append }
+                '--- stderr ---' | Add-Content $log
+                if (Test-Path $stderr) { Get-Content $stderr | Tee-Object -FilePath $log -Append }
+                "Android project upgrade exit code: $($process.ExitCode)" | Tee-Object -FilePath $log -Append
+              }
             } finally { Pop-Location }
           } else { 'Upgrade Assistant was not installed; no conversion claimed.' | Add-Content $log }
           git add -A -- legacy/DeviceHub.Legacy
@@ -83,7 +99,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # The source tree is staged before the build, so build output does not become source.
-          git add -f docs/week10/upgrade-assistant-log.txt docs/week10/upgrade-assistant-diff-stat.txt docs/week10/upgrade-assistant-diff.txt docs/week10/build-automated.txt
+          git add -f docs/week10/upgrade-assistant-log.txt docs/week10/upgrade-assistant-diff-stat.txt docs/week10/upgrade-assistant-diff.txt docs/week10/build-automated.txt docs/week10/upgrade-assistant-initial-log.txt docs/week10/build-automated-initial.txt
           git diff --cached --stat
           git commit -m "Preserve actual Upgrade Assistant output unchanged and build logs"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
