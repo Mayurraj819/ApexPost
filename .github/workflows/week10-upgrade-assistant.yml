@@ -1,0 +1,99 @@
+name: Week 10 actual Upgrade Assistant run
+on:
+  push:
+    branches: [week10-ua-automated]
+    paths: ['.github/workflows/week10-upgrade-assistant.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upgrade:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: week10-ua-automated
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Install MAUI workloads for the automated build
+        shell: pwsh
+        run: dotnet workload install maui-android
+      - name: Install and run actual Upgrade Assistant
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $docs = (Resolve-Path docs/week10).Path
+          $log = Join-Path $docs 'upgrade-assistant-log.txt'
+          $dir = Join-Path $env:RUNNER_TEMP 'upgrade-assistant'
+          "Command: dotnet tool install --tool-path ... upgrade-assistant (latest available)" | Set-Content $log
+          dotnet tool install --tool-path $dir upgrade-assistant 2>&1 | Tee-Object -FilePath $log -Append
+          $installExit = $LASTEXITCODE
+          "Tool installation exit code: $installExit" | Tee-Object -FilePath $log -Append
+          if ($installExit -eq 0) {
+            $exe = Join-Path $dir 'upgrade-assistant.exe'
+            & $exe --version 2>&1 | Tee-Object -FilePath $log -Append
+            $help = (& $exe upgrade --help 2>&1 | Out-String)
+            $help | Tee-Object -FilePath $log -Append
+            Push-Location legacy/DeviceHub.Legacy
+            try {
+              $argsList = @('upgrade', 'DeviceHub.Legacy.sln')
+              if ($help -match '--non-interactive') { $argsList += '--non-interactive' }
+              if ($help -match '--operation') { $argsList += @('--operation','Inplace') }
+              if ($help -match '--entry-point') { $argsList += @('--entry-point','DeviceHub.Legacy.Android') }
+              "Command: upgrade-assistant $($argsList -join ' ')" | Tee-Object -FilePath $log -Append
+              $stdout = Join-Path $env:RUNNER_TEMP 'ua.stdout.txt'
+              $stderr = Join-Path $env:RUNNER_TEMP 'ua.stderr.txt'
+              $stdin = Join-Path $env:RUNNER_TEMP 'ua.stdin.txt'
+              Set-Content -Path $stdin -Value ''
+              $process = Start-Process -FilePath $exe -ArgumentList $argsList -PassThru -NoNewWindow -RedirectStandardInput $stdin -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+              if (-not $process.WaitForExit(240000)) {
+                & taskkill /PID $process.Id /T /F
+                $process.WaitForExit()
+                'Upgrade Assistant timed out after four minutes on non-interactive runner; tool output below.' | Tee-Object -FilePath $log -Append
+              }
+              '--- stdout ---' | Add-Content $log
+              if (Test-Path $stdout) { Get-Content $stdout | Tee-Object -FilePath $log -Append }
+              '--- stderr ---' | Add-Content $log
+              if (Test-Path $stderr) { Get-Content $stderr | Tee-Object -FilePath $log -Append }
+              "Upgrade Assistant exit code: $($process.ExitCode)" | Tee-Object -FilePath $log -Append
+              # The underlying tool can write additional logs; preserve all of its source changes.
+            } finally { Pop-Location }
+          } else { 'Upgrade Assistant was not installed; no conversion claimed.' | Add-Content $log }
+          git add -A -- legacy/DeviceHub.Legacy
+          git diff --cached --stat -- legacy/DeviceHub.Legacy | Out-File -Encoding utf8 (Join-Path $docs 'upgrade-assistant-diff-stat.txt')
+          git diff --cached -- legacy/DeviceHub.Legacy | Out-File -Encoding utf8 (Join-Path $docs 'upgrade-assistant-diff.txt')
+      - name: Build unchanged automated result
+        if: always()
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $log = 'docs/week10/build-automated.txt'
+          dotnet build legacy/DeviceHub.Legacy/DeviceHub.Legacy.sln --nologo 2>&1 | Tee-Object -FilePath $log
+          "Build exit code: $LASTEXITCODE" | Tee-Object -FilePath $log -Append
+      - name: Commit the tool result unchanged and logs as one commit
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The source tree is staged before the build, so build output does not become source.
+          git add -f docs/week10/upgrade-assistant-log.txt docs/week10/upgrade-assistant-diff-stat.txt docs/week10/upgrade-assistant-diff.txt docs/week10/build-automated.txt
+          git diff --cached --stat
+          git commit -m "Preserve actual Upgrade Assistant output unchanged and build logs"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push origin HEAD:week10-ua-automated
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade-assistant-evidence
+          path: |
+            docs/week10/upgrade-assistant-*.txt
+            docs/week10/build-automated.txt
+          if-no-files-found: warn
