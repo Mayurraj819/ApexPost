@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:DeviceHub.Legacy.Controls"
+             x:Class="DeviceHub.Legacy.Views.AddDevicePage"
+             Title="{Binding Title}"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ScrollView>
+        <StackLayout Padding="16" Spacing="10">
+
+            <Label Text="New device" Style="{StaticResource TitleLabel}" />
+
+            <Frame Padding="12" CornerRadius="10" HasShadow="False" BackgroundColor="White">
+                <StackLayout Spacing="6">
+                    <Label Text="Asset tag" FontAttributes="Bold" />
+                    <!-- MIGRATION POINT: custom control with a custom renderer -->
+                    <controls:BorderlessEntry Placeholder="DH-1005" Text="{Binding AssetTag}" />
+
+                    <Label Text="Name" FontAttributes="Bold" />
+                    <controls:BorderlessEntry Placeholder="Zebra TC52 Scanner" Text="{Binding Name}" />
+
+                    <Label Text="Site" FontAttributes="Bold" />
+                    <controls:BorderlessEntry Placeholder="North Warehouse" Text="{Binding Site}" />
+
+                    <Label Text="Status" FontAttributes="Bold" />
+                    <Picker ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status}" />
+
+                    <Label Text="Battery %" FontAttributes="Bold" />
+                    <controls:BorderlessEntry Keyboard="Numeric" Text="{Binding BatteryText}" />
+                </StackLayout>
+            </Frame>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" />
+
+            <Button Text="Save device" Command="{Binding SaveCommand}" />
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DeviceHub.Legacy.Views.DeviceListPage"
+             x:Name="Page"
+             Title="{Binding Title}"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add" Command="{Binding AddDeviceCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <!-- MIGRATION POINT: StackLayout + FillAndExpand (-> Grid with * row) -->
+    <StackLayout Padding="12">
+
+        <Label Text="Company devices" Style="{StaticResource TitleLabel}" />
+
+        <!-- MIGRATION POINT: ListView / ViewCell (obsolete in .NET 10 -> CollectionView) -->
+        <ListView ItemsSource="{Binding Devices}"
+                  HasUnevenRows="True"
+                  SeparatorVisibility="None"
+                  IsPullToRefreshEnabled="True"
+                  RefreshCommand="{Binding RefreshCommand}"
+                  IsRefreshing="{Binding IsBusy}"
+                  VerticalOptions="FillAndExpand"
+                  ItemTapped="OnItemTapped">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <ViewCell>
+                        <!-- MIGRATION POINT: Frame (obsolete -> Border) -->
+                        <Frame Margin="0,6" Padding="12" CornerRadius="10" HasShadow="True" BackgroundColor="White">
+                            <StackLayout Orientation="Horizontal" Spacing="12">
+                                <BoxView WidthRequest="8" CornerRadius="4"
+                                         Color="{Binding Status, Converter={StaticResource StatusToColor}}" />
+                                <StackLayout HorizontalOptions="FillAndExpand" Spacing="2">
+                                    <Label Text="{Binding AssetTag}" FontAttributes="Bold" TextColor="#17365D" />
+                                    <Label Text="{Binding Name}" />
+                                    <Label Text="{Binding Summary}" FontSize="Small" TextColor="Gray" />
+                                </StackLayout>
+                                <Label Text="{Binding Status}" VerticalOptions="Center"
+                                       TextColor="{Binding Status, Converter={StaticResource StatusToColor}}" />
+                            </StackLayout>
+                        </Frame>
+                    </ViewCell>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <Label Text="{Binding FooterText}" FontSize="Micro" TextColor="Gray" HorizontalOptions="Center" />
+    </StackLayout>
+</ContentPage>
