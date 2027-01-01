@@ -1,0 +1,45 @@
+name: Week 10 earlier-week regression tests
+on:
+  push:
+    branches: [week10-offline-push-migration]
+    paths:
+      - '.github/workflows/week10-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: ApexPost.Tests
+          - project: ApexPost.UnitTests
+          - project: ApexPost.Courier.Integration.Tests
+          - project: ApexPost.IntegrationTests
+          - project: ApexPost.Specs
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Start private test SQL Server
+        shell: pwsh
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run complete test project
+        shell: pwsh
+        run: |
+          dotnet test "${{ matrix.project }}/${{ matrix.project }}.csproj" --nologo --logger "trx;LogFileName=regression.trx" --results-directory TestResults 2>&1 | Tee-Object regression.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-${{ matrix.project }}
+          path: |
+            regression.log
+            TestResults/
+          if-no-files-found: ignore
