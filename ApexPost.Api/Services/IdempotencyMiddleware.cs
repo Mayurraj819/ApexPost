@@ -9,12 +9,16 @@ namespace ApexPost.Api.Services;
 
 // Only authenticated, explicitly keyed operations participate. The SQL lock and
 // response receipt are committed in the same transaction as the business write.
+/// <summary>Atomically stores and replays successful authenticated keyed writes.</summary>
 public sealed class IdempotencyMiddleware(RequestDelegate next)
 {
+    /// <summary>Validates the operation identity and runs the endpoint under a SQL transaction.</summary>
     public async Task InvokeAsync(HttpContext context, ApexPostDbContext db)
     {
         var request = context.Request;
-        if (!(HttpMethods.IsPost(request.Method) || HttpMethods.IsPatch(request.Method))
+        // The Week 4 scans endpoint has its own transaction/idempotency protocol.
+        if (request.Path.Value?.EndsWith("/scans", StringComparison.OrdinalIgnoreCase) == true ||
+            !(HttpMethods.IsPost(request.Method) || HttpMethods.IsPatch(request.Method))
             || !request.Headers.TryGetValue("Idempotency-Key", out var raw)
             || context.User.Identity?.IsAuthenticated != true)
         {

@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using ApexPost.Domain.Delivery;
 using ApexPost.Infrastructure.Persistence;
 using ApexPost.Infrastructure.Persistence.Entities;
@@ -6,10 +5,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApexPost.Api.Services;
 
-public sealed record IntakeRequest(string TrackingNumber, string Condition, string? Notes,
+internal sealed record IntakeRequest(string TrackingNumber, string Condition, string? Notes,
     double? Latitude, double? Longitude, double? Accuracy, DateTimeOffset CapturedAt);
 
-public static class IntakeEndpoints
+internal static class IntakeEndpoints
 {
     public static async Task<IResult> Create(IntakeRequest input, HttpContext context, ApexPostDbContext db, CancellationToken ct)
     {

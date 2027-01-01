@@ -64,7 +64,7 @@ public sealed class ShipmentsV2Controller(IShipmentApiService service) : Control
                 : await service.ChangeStatusWithVersionAsync(trackingNumber, status, version, ct);
             return Ok(ResponseMapping.V2(result));
         }
-        catch (ApexPost.Application.Exceptions.ConcurrencyConflictException) when (!string.IsNullOrEmpty(version))
+        catch (Exception ex) when (!string.IsNullOrEmpty(version) && (ex is ApexPost.Application.Exceptions.ConcurrencyConflictException or DeliveryConflictException))
         {
             return Conflict(new { detail = "Shipment changed on the server.", current = ResponseMapping.V2(await service.GetAsync(trackingNumber, ct)) });
         }
