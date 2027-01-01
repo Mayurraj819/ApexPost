@@ -10,8 +10,19 @@ using Microsoft.Maui.ApplicationModel;
 namespace ApexPost.Branch;
 
 // Firebase is an Android-only app concern. Windows still uses NotificationService.
-public sealed class FirebasePushService(NotificationService notifications) : IDisposable
+public sealed class FirebasePushService : IDisposable
 {
+#if ANDROID && FIREBASE_CONFIGURED
+    private readonly NotificationService notifications;
+#endif
+    public FirebasePushService(NotificationService notifications)
+    {
+#if ANDROID && FIREBASE_CONFIGURED
+        this.notifications = notifications;
+#else
+        ArgumentNullException.ThrowIfNull(notifications);
+#endif
+    }
     private const string TokenKey = "week10.fcm";
     private const string AlertsKey = "week10.alerts";
     private const string TopicKey = "week10.topic";

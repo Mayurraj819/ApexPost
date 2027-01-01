@@ -6,6 +6,7 @@ on:
       - 'ApexPost.*/**'
       - 'Directory.Build.props'
       - 'global.json'
+      - 'contracts/**'
       - '.github/workflows/week10-verification.yml'
   workflow_dispatch:
 permissions:
@@ -73,11 +74,19 @@ jobs:
         shell: pwsh
         run: |
           dotnet --info
-          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -p:TargetFrameworks=${{ matrix.framework }} -f ${{ matrix.framework }} --nologo 2>&1 | Tee-Object maui-${{ matrix.platform }}-build.log
+          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -p:BranchBuildTarget=${{ matrix.framework }} -f ${{ matrix.framework }} --nologo 2>&1 | Tee-Object maui-${{ matrix.platform }}-build.log
+          exit $LASTEXITCODE
+      - name: Compile Firebase-enabled Android code (compile only; no authenticated Firebase delivery)
+        if: matrix.platform == 'android'
+        shell: pwsh
+        run: |
+          dotnet build ApexPost.Branch/ApexPost.Branch.csproj -p:BranchBuildTarget=net10.0-android -p:Week10CompileFirebase=true -f net10.0-android --nologo 2>&1 | Tee-Object maui-android-firebase-compile.log
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: week10-maui-${{ matrix.platform }}-log
-          path: maui-${{ matrix.platform }}-build.log
+          path: |
+            maui-${{ matrix.platform }}-build.log
+            maui-android-firebase-compile.log
           if-no-files-found: ignore
