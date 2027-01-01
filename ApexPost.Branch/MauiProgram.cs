@@ -51,7 +51,7 @@ public static class MauiProgram
         })));
 #endif
         builder.Services.AddSingleton<TokenStorageService>();
-        builder.Services.AddSingleton<CouchbaseDatabase>();
+        builder.Services.AddSingleton(_ => new CouchbaseDatabase(FileSystem.AppDataDirectory, MainThread.BeginInvokeOnMainThread));
         builder.Services.AddSingleton<IBranchRepository, BranchRepository>();
         builder.Services.AddSingleton<NotificationService>();
         builder.Services.AddSingleton<FirebasePushService>();

@@ -2022,6 +2022,9 @@ namespace ApexPost.Client
         [System.Text.Json.Serialization.JsonPropertyName("latestScan")]
         public LatestScanResponse? LatestScan { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("rowVersion")]
+        public string? RowVersion { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]

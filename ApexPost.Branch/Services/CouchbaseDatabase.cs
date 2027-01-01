@@ -1,3 +1,4 @@
+using ApexPost.Client;
 using Couchbase.Lite;
 using Couchbase.Lite.Query;
 using System.Text.Json;
@@ -9,15 +10,18 @@ public sealed class CouchbaseDatabase : IDisposable
 {
     private readonly Database db;
     private bool disposed;
+    internal Action<Action> Dispatch { get; }
     internal Collection Shipments { get; }
     internal Collection Intakes { get; }
     internal Collection Outbox { get; }
     internal Collection Notifications { get; }
     internal Collection Meta { get; }
 
-    public CouchbaseDatabase()
+    public CouchbaseDatabase(string directory, Action<Action> dispatch)
     {
-        db = new Database("apexpost_branch", new DatabaseConfiguration { Directory = FileSystem.AppDataDirectory });
+        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        Dispatch = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
+        db = new Database("apexpost_branch", new DatabaseConfiguration { Directory = directory });
         Shipments = Open("shipments");
         Intakes = Open("intakes");
         Outbox = Open("outbox");
@@ -95,7 +99,9 @@ public sealed class BranchRepository(CouchbaseDatabase database) : IBranchReposi
     }
     private static List<T> All<T>(Collection c)
     {
-        using var query = c.CreateQuery("SELECT json FROM _");
+        // SQL++ "_" refers to the default collection, not this named collection.
+        // All Week 10 documents reside in explicitly named collections.
+        using var query = c.CreateQuery($"SELECT `json` AS `json` FROM `_default`.`{c.Name}`");
         using var rows = query.Execute();
         return rows.Select(r => JsonSerializer.Deserialize<T>(r.GetString("json")!, Json)).OfType<T>().ToList();
     }
@@ -231,9 +237,9 @@ public sealed class BranchRepository(CouchbaseDatabase database) : IBranchReposi
     }
     public T? ReadMeta<T>(string id) { lock (gate) return Read<T>(database.Meta, id); }
     public void SaveMeta<T>(string id, T value) { lock (gate) Save(database.Meta, id, value); }
-    private static IDisposable Watch(Collection collection, Action callback)
+    private IDisposable Watch(Collection collection, Action callback)
     {
-        var token = collection.AddChangeListener((_, _) => MainThread.BeginInvokeOnMainThread(callback));
+        var token = collection.AddChangeListener((_, _) => database.Dispatch(callback));
         return new Subscription(token);
     }
     private sealed class Subscription(ListenerToken token) : IDisposable

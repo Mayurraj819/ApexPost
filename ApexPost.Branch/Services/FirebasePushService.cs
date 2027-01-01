@@ -62,7 +62,7 @@ public sealed class FirebasePushService : IDisposable
 #if FIREBASE_CONFIGURED
         if (ready) return;
         ready = true;
-        if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
+        if (OperatingSystem.IsAndroidVersionAtLeast(26))
         {
             var manager = (NotificationManager)activity.GetSystemService(Context.NotificationService)!;
             manager.CreateNotificationChannel(new NotificationChannel("shipment_updates", "Shipment updates", NotificationImportance.High));
@@ -109,7 +109,7 @@ public sealed class FirebasePushService : IDisposable
         if (!ready) return false;
         if (enabled)
         {
-            if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu)
+            if (OperatingSystem.IsAndroidVersionAtLeast(33))
             {
                 var status = await Permissions.CheckStatusAsync<PostNotificationPermission>();
                 if (status != PermissionStatus.Granted)
@@ -203,7 +203,9 @@ public sealed class FirebasePushService : IDisposable
     {
         public PostNotificationPermission() { }
         public override (string androidPermission, bool isRuntime)[] RequiredPermissions =>
-            [(Android.Manifest.Permission.PostNotifications, true)];
+            OperatingSystem.IsAndroidVersionAtLeast(33)
+                ? [(Android.Manifest.Permission.PostNotifications, true)]
+                : [];
     }
 #endif
 

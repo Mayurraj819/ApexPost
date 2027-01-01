@@ -1396,6 +1396,10 @@
                 "$ref": "#/components/schemas/LatestScanResponse"
               }
             ]
+          },
+          "rowVersion": {
+            "type": "string",
+            "nullable": true
           }
         },
         "description": "Contract for ShipmentV2."

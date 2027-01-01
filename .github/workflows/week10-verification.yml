@@ -40,6 +40,12 @@ jobs:
         run: |
           dotnet test ApexPost.Api.Tests/ApexPost.Api.Tests.csproj --nologo --logger "trx;LogFileName=api-tests.trx" --results-directory TestResults 2>&1 | Tee-Object api-tests.log
           exit $LASTEXITCODE
+      - name: Actual Couchbase Lite persistence tests
+        if: success() || failure()
+        shell: pwsh
+        run: |
+          dotnet test ApexPost.Branch.Persistence.Tests/ApexPost.Branch.Persistence.Tests.csproj --nologo --logger "trx;LogFileName=couchbase-tests.trx" --results-directory TestResults 2>&1 | Tee-Object couchbase-tests.log
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,6 +53,7 @@ jobs:
           path: |
             api-build.log
             api-tests.log
+            couchbase-tests.log
             TestResults/
           if-no-files-found: ignore
 

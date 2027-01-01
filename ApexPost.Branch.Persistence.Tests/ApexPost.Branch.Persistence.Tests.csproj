@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Couchbase.Lite" Version="4.1.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../ApexPost.Client/ApexPost.Client.csproj" />
+    <Compile Include="../ApexPost.Branch/Models/IntakeRecord.cs" Link="Production/IntakeRecord.cs" />
+    <Compile Include="../ApexPost.Branch/Services/CouchbaseDatabase.cs" Link="Production/CouchbaseDatabase.cs" />
+  </ItemGroup>
+</Project>
